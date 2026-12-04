@@ -1,0 +1,24 @@
+{
+  "name": "Sidhanta Sahu | Portfolio",
+  "short_name": "Sidhanta Sahu",
+  "description": "Award-Winning Luxury Portfolio & Full Stack Engineering Showcase of Sidhanta Manoj Sahu",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0c0c",
+  "theme_color": "#0c0c0c",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
