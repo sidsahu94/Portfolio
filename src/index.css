@@ -4,92 +4,59 @@
 
 :root {
   --bg-color: #0c0c0c;
-  --royal-blue: #0b1c4d;
-  --gold-primary: #d4af37;
-  --gold-glow: rgba(212, 175, 55, 0.4);
+  --royal-surface: #09132e;
+  --royal-elevated: #0d1c45;
+  --gold-accent: #c9a227;
+  --ivory-text: #ede9df;
 }
 
 body {
   margin: 0;
   padding: 0;
   background-color: var(--bg-color);
-  color: #f3f4f6;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--ivory-text);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
-  user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #080c18;
+  background: #060c1d;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
-  border-radius: 4px;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background: #18347a;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
+  background: #21449e;
 }
 
-/* Gold gradient text */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #fef5d6 0%, #fbd77a 40%, #d4af37 70%, #aa8210 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+/* Crisp architectural surfaces (no liquid glass, no drop shadows) */
+.surface-nav {
+  background-color: #09132e;
+  border: 1px solid rgba(201, 162, 39, 0.3);
 }
 
-.text-royal-gradient {
-  background: linear-gradient(135deg, #93c5fd 0%, #60a5fa 40%, #2563eb 80%, #1e3a8a 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.surface-card {
+  background-color: #09132e;
+  border: 1px solid rgba(201, 162, 39, 0.22);
 }
 
-/* Gold glow shadows */
-.gold-glow {
-  box-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+.surface-card:hover {
+  border-color: rgba(201, 162, 39, 0.55);
 }
 
-.gold-glow-lg {
-  box-shadow: 0 0 45px rgba(212, 175, 55, 0.4);
+.surface-elevated {
+  background-color: #0d1c45;
+  border: 1px solid rgba(53, 92, 194, 0.35);
 }
 
-.royal-glow {
-  box-shadow: 0 0 35px rgba(37, 99, 235, 0.3);
-}
-
-/* Glassmorphism */
-.glass-pill {
-  background: rgba(12, 20, 48, 0.65);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.22);
-}
-
-.glass-pill:hover {
-  border-color: rgba(212, 175, 55, 0.45);
-  background: rgba(15, 26, 62, 0.78);
-}
-
-.glass-card {
-  background: rgba(8, 16, 40, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 175, 55, 0.15);
-}
-
-.glass-card:hover {
-  border-color: rgba(212, 175, 55, 0.35);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5), 0 0 20px rgba(37, 99, 235, 0.2);
-}
-
-/* Hide default cursor on devices that support hover */
+/* Hide default cursor on fine pointer devices */
 @media (hover: hover) and (pointer: fine) {
-  body, button, a, input, [role="button"] {
+  body, button, a, input, textarea, [role="button"] {
     cursor: none !important;
   }
 }

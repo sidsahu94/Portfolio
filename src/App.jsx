@@ -8,25 +8,19 @@ import ContactSection from './components/ContactSection';
 import ResumeModal from './components/ResumeModal';
 import InstallModal from './components/InstallModal';
 import ProjectModal from './components/ProjectModal';
-import TelemetryHUD from './components/TelemetryHUD';
+import LegalModal from './components/LegalModal';
 import CustomCursor from './components/CustomCursor';
 
 export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [isInstallOpen, setIsInstallOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedProjectState, setSelectedProjectState] = useState({ project: null, tab: 'specs' });
+  const [legalType, setLegalType] = useState(null);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isIos, setIsIos] = useState(false);
-  const [telemetryData, setTelemetryData] = useState({
-    angleDeg: 0,
-    frameIndex: 'center',
-    isDeadzone: true,
-    distancePx: 0,
-  });
 
   useEffect(() => {
-    // Check if running on iOS
     const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
     setIsIos(isIosDevice);
 
@@ -34,7 +28,6 @@ export default function App() {
       setIsInstallable(true);
     }
 
-    // Handle beforeinstallprompt on Chromium browsers (Android, Windows, Mac)
     const handleBeforeInstall = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
@@ -42,7 +35,6 @@ export default function App() {
     };
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-
     window.addEventListener('appinstalled', () => {
       setIsInstallable(false);
       setDeferredPrompt(null);
@@ -74,51 +66,44 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0c0c0c] text-white selection:bg-gold-500 selection:text-black">
-      {/* Custom Magnetic Trailing Cursor */}
+    <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#c9a227] selection:text-[#060c1d]">
       <CustomCursor />
 
-      {/* Floating Top Navigation Pill */}
       <Navigation
         onOpenContact={handleOpenContact}
-        onOpenResume={() => setIsResumeOpen(true)}
         onInstallApp={handleInstallApp}
         isInstallable={isInstallable}
       />
 
       {/* Fullscreen Hero Section */}
-      <div className="relative w-full h-screen overflow-hidden">
-        {/* Full Viewport 60-120 FPS Character Canvas with Precision Kinematics */}
-        <CharacterCanvas
-          onTelemetryUpdate={setTelemetryData}
-        />
+      <main>
+        <div className="relative w-full h-screen overflow-hidden bg-[#0c0c0c]">
+          <CharacterCanvas />
+          <Hero
+            onOpenResume={() => setIsResumeOpen(true)}
+            onOpenContact={handleOpenContact}
+            onInstallApp={handleInstallApp}
+            isInstallable={isInstallable}
+          />
+        </div>
 
-        {/* Hero Section Overlay Content */}
-        <Hero
-          onOpenResume={() => setIsResumeOpen(true)}
-          onOpenContact={handleOpenContact}
-          onInstallApp={handleInstallApp}
-          isInstallable={isInstallable}
-        />
-      </div>
+        {/* Lower Portfolio Sections (Solid Royal Blue & #0c0c0c Separation) */}
+        <div className="relative z-20 bg-[#060c1d] border-t border-[#c9a227]/20">
+          <WorkSection
+            onSelectProject={(project, tab = 'specs') =>
+              setSelectedProjectState({ project, tab })
+            }
+          />
+          <AboutSection />
+          <ContactSection onOpenLegal={(type) => setLegalType(type)} />
+        </div>
+      </main>
 
-      {/* Live Recruiter Telemetry HUD */}
-      <TelemetryHUD telemetryData={telemetryData} />
-
-      {/* Work / Portfolio Section */}
-      <div className="relative z-20 bg-gradient-to-b from-[#0c0c0c] via-royal-950 to-[#0c0c0c]">
-        <WorkSection onSelectProject={setSelectedProject} />
-        <AboutSection />
-        <ContactSection />
-      </div>
-
-      {/* Interactive Resume Modal */}
       <ResumeModal
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}
       />
 
-      {/* PWA Install Modal */}
       <InstallModal
         isOpen={isInstallOpen}
         onClose={() => setIsInstallOpen(false)}
@@ -126,11 +111,17 @@ export default function App() {
         isIos={isIos}
       />
 
-      {/* Project Deep Dive Architecture Modal */}
       <ProjectModal
-        project={selectedProject}
-        isOpen={!!selectedProject}
-        onClose={() => setSelectedProject(null)}
+        project={selectedProjectState.project}
+        initialTab={selectedProjectState.tab}
+        isOpen={!!selectedProjectState.project}
+        onClose={() => setSelectedProjectState({ project: null, tab: 'specs' })}
+      />
+
+      <LegalModal
+        type={legalType}
+        isOpen={!!legalType}
+        onClose={() => setLegalType(null)}
       />
     </div>
   );

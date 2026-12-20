@@ -1,101 +1,103 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { sound } from '../utils/sound';
 
-// Shortest path circular angle difference
-function diffAngle(target, current) {
+// Shortest-path circular angular lerp (~0.26 factor for ~35ms tracking)
+function lerpAngle(current, target, factor) {
   let diff = (target - current) % (Math.PI * 2);
   if (diff > Math.PI) diff -= Math.PI * 2;
   if (diff < -Math.PI) diff += Math.PI * 2;
-  return diff;
+  return current + diff * factor;
 }
 
-export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
+export default function CharacterCanvas({ onLoaded }) {
   const canvasRef = useRef(null);
   const [loadProgress, setLoadProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
-  // Animation references
   const framesRef = useRef(new Array(64).fill(null));
   const centerFrameRef = useRef(null);
   const lastDrawnFrameRef = useRef(null);
+
   const cursorRef = useRef({
-    x: typeof window !== 'undefined' ? window.innerWidth / 2 : 600,
-    y: typeof window !== 'undefined' ? window.innerHeight / 2 : 400,
+    x: 0,
+    y: 0,
     active: false,
+    hasMovedDeliberately: false,
+    firstX: null,
+    firstY: null,
+    readyTimestamp: 0,
     source: 'none',
   });
 
-  // Spring physics state for organic head kinematics
-  const physicsRef = useRef({
+  const gyroBaseRef = useRef({ beta: null, gamma: null });
+
+  const animStateRef = useRef({
     currentAngle: 0,
     targetAngle: 0,
-    angularVelocity: 0,
     inDeadzone: true,
-    idleTime: 0,
-    wasDeadzone: true,
   });
 
-  // Background floating golden starlight particles
-  const particlesRef = useRef([]);
-
-  useEffect(() => {
-    // Generate 32 delicate golden particles
-    const pts = [];
-    for (let i = 0; i < 32; i++) {
-      pts.push({
-        x: Math.random(),
-        y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.0003,
-        vy: -0.0002 - Math.random() * 0.0004,
-        size: 0.8 + Math.random() * 1.5,
-        alpha: 0.15 + Math.random() * 0.45,
-        pulseSpeed: 0.02 + Math.random() * 0.03,
-        pulseOffset: Math.random() * Math.PI * 2,
-      });
-    }
-    particlesRef.current = pts;
-  }, []);
-
-  // Progressive image preloading: Tier 1 (Center + 8 Anchors) then Tier 2 (Remainder)
+  // Progressive Tier 1 (Center + 8 anchors) -> Tier 2 (56 intermediate frames)
   useEffect(() => {
     let loadedCount = 0;
     const totalFrames = 64;
     const anchorIndices = [0, 8, 16, 24, 32, 40, 48, 56];
 
     const centerImg = new Image();
+    centerImg.decoding = 'async';
     centerImg.src = '/center.webp';
     centerImg.onload = () => {
       centerFrameRef.current = centerImg;
       loadedCount++;
-      setLoadProgress(12);
+      setLoadProgress(14);
       loadTier1();
     };
     centerImg.onerror = () => {
       centerImg.src = '/frames/center.webp';
     };
 
+    let isMounted = true;
+    let tier2Started = false;
+    let tier2Timer = null;
+
+    function startTier2Once() {
+      if (!isMounted || tier2Started) return;
+      tier2Started = true;
+      window.removeEventListener('mousemove', startTier2Once);
+      window.removeEventListener('touchstart', startTier2Once);
+      loadTier2();
+    }
+
     function loadTier1() {
       let tier1Count = 0;
       anchorIndices.forEach((idx) => {
         const img = new Image();
+        img.decoding = 'async';
         const pad = idx.toString().padStart(2, '0');
         img.src = `/frames/frame_${pad}.webp`;
         img.onload = () => {
+          if (!isMounted) return;
           framesRef.current[idx] = img;
           loadedCount++;
           tier1Count++;
           setLoadProgress(Math.floor((loadedCount / totalFrames) * 100));
           if (tier1Count >= anchorIndices.length) {
+            cursorRef.current.readyTimestamp = performance.now();
             setIsReady(true);
             if (onLoaded) onLoaded();
-            loadTier2();
+            window.addEventListener('mousemove', startTier2Once, { once: true, passive: true });
+            window.addEventListener('touchstart', startTier2Once, { once: true, passive: true });
+            tier2Timer = setTimeout(startTier2Once, 5000);
           }
         };
         img.onerror = () => {
+          if (!isMounted) return;
           tier1Count++;
           if (tier1Count >= anchorIndices.length) {
+            cursorRef.current.readyTimestamp = performance.now();
             setIsReady(true);
-            loadTier2();
+            window.addEventListener('mousemove', startTier2Once, { once: true, passive: true });
+            window.addEventListener('touchstart', startTier2Once, { once: true, passive: true });
+            tier2Timer = setTimeout(startTier2Once, 5000);
           }
         };
       });
@@ -105,22 +107,30 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
       for (let i = 0; i < totalFrames; i++) {
         if (anchorIndices.includes(i)) continue;
         const img = new Image();
+        img.decoding = 'async';
         const pad = i.toString().padStart(2, '0');
         img.src = `/frames/frame_${pad}.webp`;
         img.onload = () => {
+          if (!isMounted) return;
           framesRef.current[i] = img;
           loadedCount++;
           setLoadProgress(Math.floor((loadedCount / totalFrames) * 100));
         };
       }
     }
+
+    return () => {
+      isMounted = false;
+      if (tier2Timer) clearTimeout(tier2Timer);
+      window.removeEventListener('mousemove', startTier2Once);
+      window.removeEventListener('touchstart', startTier2Once);
+    };
   }, [onLoaded]);
 
-  // Main Canvas Render & Spring Physics Loop
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    const ctx = canvas.getContext('2d', { alpha: false });
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -143,6 +153,29 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
     window.addEventListener('resize', resize, { passive: true });
 
     const handleMouseMove = (e) => {
+      // Ignore synthetic/stray mouse events during initial 350ms page settle so initial gaze stays centered
+      if (performance.now() - cursorRef.current.readyTimestamp < 350) {
+        cursorRef.current.firstX = e.clientX;
+        cursorRef.current.firstY = e.clientY;
+        return;
+      }
+
+      if (cursorRef.current.firstX === null) {
+        cursorRef.current.firstX = e.clientX;
+        cursorRef.current.firstY = e.clientY;
+        return;
+      }
+
+      // Require deliberate movement (> 18px) after page open before leaving center eye contact
+      if (!cursorRef.current.hasMovedDeliberately) {
+        const moveDist = Math.hypot(
+          e.clientX - cursorRef.current.firstX,
+          e.clientY - cursorRef.current.firstY
+        );
+        if (moveDist < 18) return;
+        cursorRef.current.hasMovedDeliberately = true;
+      }
+
       cursorRef.current.x = e.clientX;
       cursorRef.current.y = e.clientY;
       cursorRef.current.active = true;
@@ -158,6 +191,7 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
         cursorRef.current.x = e.touches[0].clientX;
         cursorRef.current.y = e.touches[0].clientY;
         cursorRef.current.active = true;
+        cursorRef.current.hasMovedDeliberately = true;
         cursorRef.current.source = 'touch';
       }
     };
@@ -167,6 +201,7 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
         cursorRef.current.x = e.touches[0].clientX;
         cursorRef.current.y = e.touches[0].clientY;
         cursorRef.current.active = true;
+        cursorRef.current.hasMovedDeliberately = true;
         cursorRef.current.source = 'touch';
       }
     };
@@ -179,17 +214,27 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
       }, 350);
     };
 
+    // Calibrated gyroscope tilt strictly for mobile/coarse pointer devices
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
     const handleOrientation = (e) => {
+      if (!isTouchDevice) return;
       if (cursorRef.current.source === 'touch' && cursorRef.current.active) return;
-      if (e.gamma !== null && e.beta !== null) {
-        const tiltX = (e.gamma / 28);
-        const tiltY = ((e.beta - 40) / 28);
+      if (e.gamma === null || e.beta === null) return;
 
-        cursorRef.current.x = width / 2 + tiltX * (width * 0.4);
-        cursorRef.current.y = height / 2 + tiltY * (height * 0.35);
-        cursorRef.current.active = true;
-        cursorRef.current.source = 'gyro';
+      if (gyroBaseRef.current.beta === null) {
+        gyroBaseRef.current.beta = e.beta;
+        gyroBaseRef.current.gamma = e.gamma;
+        return;
       }
+
+      const dGamma = e.gamma - gyroBaseRef.current.gamma;
+      const dBeta = e.beta - gyroBaseRef.current.beta;
+      if (Math.hypot(dGamma, dBeta) < 8) return;
+
+      cursorRef.current.x = width / 2 + (dGamma / 25) * (width * 0.4);
+      cursorRef.current.y = height / 2 + (dBeta / 25) * (height * 0.35);
+      cursorRef.current.active = true;
+      cursorRef.current.source = 'gyro';
     };
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
@@ -197,7 +242,9 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchmove', handleTouchMove, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+    if (isTouchDevice) {
+      window.addEventListener('deviceorientation', handleOrientation, { passive: true });
+    }
 
     const getBestAvailableFrame = (idealIdx) => {
       const frames = framesRef.current;
@@ -211,53 +258,40 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
       return centerFrameRef.current;
     };
 
-    // Master 60 FPS Render Loop
     let animId;
-    let lastTimestamp = performance.now();
-    let telemetryThrottle = 0;
 
-    const render = (now) => {
+    const render = () => {
       animId = requestAnimationFrame(render);
       if (!isReady || !centerFrameRef.current) return;
 
-      const dt = Math.min((now - lastTimestamp) / 1000, 0.05); // Cap dt to 50ms
-      lastTimestamp = now;
-
       const cw = canvas.width;
       const ch = canvas.height;
-      const isPortrait = ch > cw;
-
-      // Video native dimensions: 1280 x 720
+      const isPortrait = ch >= cw;
       const imgAspect = 1280 / 720;
-      const canvasAspect = cw / ch;
 
+      // Refined balanced character sizing so the face complements the typography instead of dominating
       let drawW, drawH, drawX, drawY;
-      if (canvasAspect > imgAspect) {
-        drawW = cw;
-        drawH = cw / imgAspect;
-        drawX = 0;
-        drawY = (ch - drawH) / 2;
+      if (!isPortrait) {
+        drawH = Math.min(ch * 0.58, cw * 0.36);
+        drawW = drawH * imgAspect;
+        drawX = cw * 0.64 - drawW / 2;
+        drawY = (ch - drawH) * 0.46;
       } else {
-        drawH = ch;
-        drawW = ch * imgAspect;
+        drawW = cw * 0.78;
+        drawH = drawW / imgAspect;
         drawX = (cw - drawW) / 2;
-        drawY = isPortrait ? (ch - drawH) * 0.18 : 0;
+        drawY = ch * 0.13;
       }
 
-      // Exact Face Center from OpenCV landmark analysis: (0.5027, 0.4118)
+      // Face center in canvas coordinates (normalized 0.5027, 0.4118)
       const faceCanvasX = drawX + drawW * 0.5027;
       const faceCanvasY = drawY + drawH * 0.4118;
 
       let cursorCanvasX, cursorCanvasY;
-      const physics = physicsRef.current;
-
-      if (cursorRef.current.active) {
+      if (cursorRef.current.active && cursorRef.current.hasMovedDeliberately) {
         cursorCanvasX = cursorRef.current.x * dpr;
         cursorCanvasY = cursorRef.current.y * dpr;
-        physics.idleTime = 0;
       } else {
-        // Idle alive mode: gentle human breathing micro-gaze
-        physics.idleTime += dt;
         cursorCanvasX = faceCanvasX;
         cursorCanvasY = faceCanvasY;
       }
@@ -266,113 +300,88 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
       const dy = cursorCanvasY - faceCanvasY;
       const dist = Math.hypot(dx, dy);
 
-      // Deadzone: 12% of screen dimension for direct eye contact with hysteresis
+      // 12% viewport radius eye-contact deadzone with hysteresis
       const minDimension = Math.min(cw, ch);
       const enterDeadzone = minDimension * 0.12;
-      const exitDeadzone = minDimension * 0.16;
+      const exitDeadzone = minDimension * 0.15;
 
-      if (physics.inDeadzone) {
-        if (dist > exitDeadzone && cursorRef.current.active) {
-          physics.inDeadzone = false;
+      const state = animStateRef.current;
+
+      if (!cursorRef.current.active || !cursorRef.current.hasMovedDeliberately) {
+        state.inDeadzone = true;
+      } else if (state.inDeadzone) {
+        if (dist > exitDeadzone) {
+          state.inDeadzone = false;
         }
-      } else {
-        if (dist < enterDeadzone || !cursorRef.current.active) {
-          physics.inDeadzone = true;
-          // Play subtle eye contact harmonic when entering deadzone
-          if (!physics.wasDeadzone) {
-            sound.playEyeContact();
-          }
-        }
+      } else if (dist < enterDeadzone) {
+        state.inDeadzone = true;
       }
-      physics.wasDeadzone = physics.inDeadzone;
 
       let frameToDraw;
-      let activeAngleDeg = 0;
-      let activeFrameIdx = 0;
-
-      if (physics.inDeadzone) {
+      if (state.inDeadzone) {
         frameToDraw = centerFrameRef.current;
-        activeFrameIdx = 'center';
       } else {
-        // Math.atan2(dy, dx) returns angle where Right is 0, Down is +π/2, Left is ±π, Up is -π/2
         const cursorRad = Math.atan2(dy, dx);
-
-        // Convert to clockwise angle starting from UP:
         let targetClockwiseAngle = cursorRad + Math.PI / 2;
         if (targetClockwiseAngle < 0) {
           targetClockwiseAngle += Math.PI * 2;
         }
 
-        // Alive mode breathing drift if idle for > 2.5s
-        if (physics.idleTime > 2.5) {
-          const breathingDrift = Math.sin(now * 0.0015) * 0.05;
-          targetClockwiseAngle = (targetClockwiseAngle + breathingDrift) % (Math.PI * 2);
-        }
+        state.targetAngle = targetClockwiseAngle;
+        state.currentAngle = lerpAngle(state.currentAngle, state.targetAngle, 0.26);
 
-        physics.targetAngle = targetClockwiseAngle;
-
-        // Second-order critically damped angular spring physics
-        // Stiffness k = 32, damping c = 11.5 for organic neck acceleration & zero jitter
-        const angleDelta = diffAngle(physics.targetAngle, physics.currentAngle);
-        const springForce = angleDelta * 32.0;
-        const dampingForce = -physics.angularVelocity * 11.5;
-        const angularAccel = springForce + dampingForce;
-
-        physics.angularVelocity += angularAccel * dt;
-        physics.currentAngle += physics.angularVelocity * dt;
-
-        // Keep currentAngle normalized in [0, 2π)
-        physics.currentAngle = ((physics.currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-
-        // Map to 64 discrete frames (0..63)
-        const frameIndex = Math.round((physics.currentAngle / (Math.PI * 2)) * 64) % 64;
+        const normalizedAngle = ((state.currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const frameIndex = Math.round((normalizedAngle / (Math.PI * 2)) * 64) % 64;
         frameToDraw = getBestAvailableFrame(frameIndex);
-        activeFrameIdx = frameIndex;
-        activeAngleDeg = (physics.currentAngle * 180) / Math.PI;
       }
 
-      // Telemetry update (throttled to 10Hz to save CPU)
-      telemetryThrottle++;
-      if (telemetryThrottle % 6 === 0 && onTelemetryUpdate) {
-        onTelemetryUpdate({
-          angleDeg: activeAngleDeg,
-          frameIndex: activeFrameIdx,
-          isDeadzone: physics.inDeadzone,
-          distancePx: Math.round(dist / dpr),
-        });
+      if (frameToDraw === lastDrawnFrameRef.current) {
+        return;
       }
 
-      // Clear Canvas to seamless video background #0c0c0c
+      // Seamless #0c0c0c background
       ctx.fillStyle = '#0c0c0c';
       ctx.fillRect(0, 0, cw, ch);
 
-      // Draw exactly ONE crisp frame at 100% opacity (no alpha blending = zero ghosting)
+      // Draw EXACTLY ONE crisp frame at 100% opacity (zero alpha blending / ghosting)
       if (frameToDraw && frameToDraw.complete && frameToDraw.naturalWidth !== 0) {
         ctx.globalAlpha = 1.0;
         ctx.drawImage(frameToDraw, drawX, drawY, drawW, drawH);
         lastDrawnFrameRef.current = frameToDraw;
-      }
 
-      // Render subtle golden starlight particles in the outer atmospheric vignette (away from face)
-      const pts = particlesRef.current;
-      const safeRadius = minDimension * 0.34;
-      for (let i = 0; i < pts.length; i++) {
-        const p = pts[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.y < 0) p.y = 1;
-        if (p.x < 0) p.x = 1;
-        if (p.x > 1) p.x = 0;
+        // Clean linear edge feathering into #0c0c0c so scaled frame blends seamlessly
+        // and hides corner artifacts without touching the face or using radial orbs
+        const featherX = drawW * 0.18;
+        const featherTop = drawH * 0.15;
+        const featherBottom = drawH * 0.24;
 
-        const px = p.x * cw;
-        const py = p.y * ch;
-        if (Math.hypot(px - faceCanvasX, py - faceCanvasY) < safeRadius) continue;
+        const leftGrad = ctx.createLinearGradient(drawX, 0, drawX + featherX, 0);
+        leftGrad.addColorStop(0, '#0c0c0c');
+        leftGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
+        ctx.fillStyle = leftGrad;
+        ctx.fillRect(drawX - 2, drawY - 2, featherX + 2, drawH + 4);
 
-        const pulse = 0.5 + 0.5 * Math.sin(now * p.pulseSpeed + p.pulseOffset);
-        ctx.fillStyle = `rgba(212, 175, 55, ${p.alpha * pulse * 0.45})`;
-        ctx.beginPath();
-        ctx.arc(px, py, p.size * dpr, 0, Math.PI * 2);
-        ctx.fill();
+        const rightGrad = ctx.createLinearGradient(drawX + drawW - featherX, 0, drawX + drawW, 0);
+        rightGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
+        rightGrad.addColorStop(1, '#0c0c0c');
+        ctx.fillStyle = rightGrad;
+        ctx.fillRect(drawX + drawW - featherX, drawY - 2, featherX + 2, drawH + 4);
+
+        const topGrad = ctx.createLinearGradient(0, drawY, 0, drawY + featherTop);
+        topGrad.addColorStop(0, '#0c0c0c');
+        topGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(drawX - 2, drawY - 2, drawW + 4, featherTop + 2);
+
+        const bottomGrad = ctx.createLinearGradient(0, drawY + drawH - featherBottom, 0, drawY + drawH);
+        bottomGrad.addColorStop(0, 'rgba(12, 12, 12, 0)');
+        bottomGrad.addColorStop(1, '#0c0c0c');
+        ctx.fillStyle = bottomGrad;
+        ctx.fillRect(drawX - 2, drawY + drawH - featherBottom, drawW + 4, featherBottom + 2);
+
+        // Mask out bottom-right corner sparkle watermark cleanly into #0c0c0c
+        ctx.fillStyle = '#0c0c0c';
+        ctx.fillRect(drawX + drawW * 0.86, drawY + drawH * 0.74, drawW * 0.15, drawH * 0.27);
       }
     };
 
@@ -386,54 +395,52 @@ export default function CharacterCanvas({ onLoaded, onTelemetryUpdate }) {
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchmove', handleTouchMove);
       window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('deviceorientation', handleOrientation);
+      if (isTouchDevice) {
+        window.removeEventListener('deviceorientation', handleOrientation);
+      }
     };
-  }, [isReady, onTelemetryUpdate]);
+  }, [isReady]);
 
   return (
     <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#0c0c0c] touch-none">
-      {/* Quick Loading Indicator */}
+      {/* Skeleton Loader while Tier 1 frames preload */}
       {!isReady && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#0c0c0c]">
-          <div className="relative mb-6">
-            <div className="w-16 h-16 rounded-full border-2 border-gold/20 border-t-gold animate-spin" />
-            <div className="absolute inset-0 flex items-center justify-center font-serif text-gold font-bold text-sm">
-              SS
+        <div
+          className="absolute inset-0 z-30 flex flex-col justify-between p-6 sm:p-10 md:p-14 bg-[#0c0c0c]"
+          aria-busy="true"
+          aria-label="Loading interactive portrait"
+        >
+          <div className="h-14" />
+          <div className="hidden md:flex items-center justify-center flex-1">
+            <div className="w-[340px] h-[240px] bg-[#09132e] border border-[#c9a227]/20 rounded-sm animate-pulse flex flex-col items-center justify-center gap-3 ml-24">
+              <div className="w-20 h-20 bg-[#0d1c45] rounded-sm" />
+              <div className="w-28 h-2 bg-[#12275e]" />
+              <div className="text-[11px] font-mono text-[#c9a227]">
+                LOADING PORTRAIT {loadProgress}%
+              </div>
             </div>
           </div>
-          <div className="text-gold-light font-medium tracking-widest text-xs uppercase mb-2">
-            Loading Experience
-          </div>
-          <div className="w-48 h-1 bg-royal-900 rounded-full overflow-hidden border border-gold/20">
-            <div
-              className="h-full bg-gradient-to-r from-gold to-gold-light transition-all duration-150"
-              style={{ width: `${loadProgress}%` }}
-            />
+          <div className="max-w-sm space-y-3 animate-pulse">
+            <div className="w-28 h-3 bg-[#0d1c45]" />
+            <div className="w-64 h-10 bg-[#09132e]" />
+            <div className="w-72 h-12 bg-[#09132e]" />
+            <div className="flex gap-3">
+              <div className="w-28 h-10 bg-[#12275e]" />
+              <div className="w-28 h-10 bg-[#09132e]" />
+            </div>
           </div>
         </div>
       )}
 
-      {/* Rock-Solid Canvas: NO CSS 3D transforms, NO perspective, NO rotateX/Y */}
+      {/* Rock-solid motionless canvas: zero CSS 3D transforms */}
       <canvas
         ref={canvasRef}
-        className="block w-full h-full object-cover"
+        className="block w-full h-full"
         style={{
           transform: 'none',
           filter: 'none',
         }}
       />
-
-      {/* Royal Blue Ambient Lighting & Vignette */}
-      <div 
-        className="pointer-events-none absolute inset-0 z-10"
-        style={{
-          background: 'radial-gradient(circle at 50% 35%, transparent 20%, rgba(6, 13, 36, 0.4) 65%, rgba(12, 12, 12, 0.88) 100%)',
-        }}
-      />
-
-      {/* Royal Blue & Gold Atmospheric Glow Spots */}
-      <div className="pointer-events-none absolute -bottom-24 -left-24 w-[350px] sm:w-[600px] h-[350px] sm:h-[600px] rounded-full blur-[100px] sm:blur-[140px] opacity-35 bg-royal-600" />
-      <div className="pointer-events-none absolute -top-24 -right-24 w-[300px] sm:w-[450px] h-[300px] sm:h-[450px] rounded-full blur-[100px] sm:blur-[140px] opacity-20 bg-gold-500" />
     </div>
   );
 }

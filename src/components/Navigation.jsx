@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Download, FileText, Send, Smartphone } from 'lucide-react';
+import { IconDownload, IconMenu, IconClose } from './Icons';
 
-export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, isInstallable }) {
+export default function Navigation({ onOpenContact, onInstallApp, isInstallable }) {
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -51,30 +51,23 @@ export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, 
   return (
     <>
       <header className="fixed top-4 sm:top-6 left-0 right-0 z-40 flex items-center justify-center px-3 sm:px-6 pointer-events-none">
-        {/* Floating frosted-glass navigation pill */}
-        <nav
-          className="pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2 sm:py-2.5 rounded-full glass-pill shadow-royal-gold transition-all duration-300 max-w-5xl w-full sm:w-auto"
-          style={{
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-          }}
-        >
-          {/* Monogram / Brand Logo */}
+        <nav className="pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-4 sm:px-6 py-2.5 rounded-sm surface-nav max-w-5xl w-full sm:w-auto">
+          {/* Monogram */}
           <button
             onClick={() => scrollTo('hero')}
-            className="flex items-center gap-2 group text-left transition-transform hover:scale-105"
+            className="flex items-center gap-2.5 text-left"
             data-interactive="true"
           >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-gold to-gold-dark flex items-center justify-center text-black font-serif font-bold text-[11px] sm:text-xs shadow-[0_0_12px_rgba(212,175,55,0.5)]">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-sm bg-[#c9a227] flex items-center justify-center text-[#060c1d] font-serif font-bold text-xs" aria-hidden="true">
               SS
             </div>
-            <span className="hidden xs:inline font-sans text-xs tracking-wider uppercase font-semibold text-white/90 group-hover:text-gold transition-colors">
+            <span className="font-sans text-xs tracking-wider uppercase font-semibold text-[#ede9df]">
               Sidhanta
             </span>
           </button>
 
-          {/* Navigation Items (Desktop & Tablet) */}
-          <div className="hidden md:flex items-center gap-1 sm:gap-1.5">
+          {/* Navigation Links */}
+          <div className="hidden md:flex items-center gap-1.5">
             {[
               { id: 'work', label: 'WORK' },
               { id: 'about', label: 'ABOUT' },
@@ -86,76 +79,62 @@ export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, 
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
                   data-interactive="true"
-                  className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider transition-all duration-200
-                    ${isActive 
-                      ? 'text-white bg-royal-600/70 shadow-[0_0_15px_rgba(37,99,235,0.4)] border border-gold/40' 
-                      : 'text-white/70 hover:text-gold-light hover:bg-white/5'}
-                  `}
+                  className={`px-3.5 py-1.5 rounded-sm text-xs font-semibold tracking-wider transition-colors ${
+                    isActive
+                      ? 'text-[#ede9df] bg-[#12275e] border border-[#c9a227]/50'
+                      : 'text-[#ede9df]/70 hover:text-[#c9a227]'
+                  }`}
                 >
                   [{item.label}]
-                  {isActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-gold shadow-[0_0_6px_#ffd700]" />
-                  )}
                 </button>
               );
             })}
           </div>
 
-          {/* Action Buttons */}
+          {/* Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Download Resume Quick Icon */}
             <button
               onClick={handleDirectDownloadResume}
               data-interactive="true"
               title="Download Resume PDF"
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-[11px] font-medium transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-[#ede9df] text-[11px] font-medium transition-colors"
             >
-              <Download className="w-3 h-3 text-gold" />
+              <IconDownload className="w-3.5 h-3.5 text-[#c9a227]" />
               <span>Resume PDF</span>
             </button>
 
-            {/* Install App Button if available */}
             {isInstallable && (
               <button
                 onClick={onInstallApp}
                 data-interactive="true"
-                title="Install Portfolio as App"
-                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-royal-700/60 hover:bg-royal-600 border border-gold/30 text-gold-light text-[11px] font-medium transition-all"
+                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-[#12275e] hover:bg-[#18347a] border border-[#c9a227]/40 text-[#c9a227] text-[11px] font-medium transition-colors"
               >
-                <Smartphone className="w-3 h-3 text-gold" />
                 <span>Get App</span>
               </button>
             )}
 
-            {/* Say Hi Button */}
             <button
               onClick={onOpenContact}
               data-interactive="true"
-              className="flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium text-black bg-gradient-to-r from-gold-light via-gold to-gold-dark hover:brightness-110 shadow-[0_0_15px_rgba(212,175,55,0.35)] transition-all transform hover:scale-105"
+              className="px-3.5 py-1.5 rounded-sm text-xs font-semibold text-[#060c1d] bg-[#c9a227] hover:bg-[#d9b648] transition-colors"
             >
-              <Send className="w-3 h-3 text-black" />
-              <span className="hidden xs:inline">Say Hi</span>
+              Say Hi
             </button>
 
-            {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               data-interactive="true"
-              className="md:hidden p-1.5 rounded-full text-white/80 hover:text-gold hover:bg-white/10 transition-colors"
+              className="md:hidden p-1.5 rounded-sm text-[#ede9df] hover:text-[#c9a227] border border-[#c9a227]/25 transition-colors"
               aria-label="Toggle Navigation"
             >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileMenuOpen ? <IconClose className="w-4 h-4" /> : <IconMenu className="w-4 h-4" />}
             </button>
           </div>
         </nav>
       </header>
 
-      {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div 
-          className="fixed inset-x-4 top-20 z-40 p-5 rounded-2xl glass-card border border-gold/30 shadow-royal-gold md:hidden flex flex-col gap-3"
-          style={{ backdropFilter: 'blur(24px)' }}
-        >
+        <div className="fixed inset-x-4 top-20 z-40 p-5 rounded-sm surface-card md:hidden flex flex-col gap-2.5">
           {[
             { id: 'work', label: 'WORK' },
             { id: 'about', label: 'ABOUT' },
@@ -164,21 +143,21 @@ export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, 
             <button
               key={item.id}
               onClick={() => scrollTo(item.id)}
-              className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold tracking-wider text-white hover:text-gold hover:bg-white/5 transition-all"
+              className="w-full text-left px-4 py-2.5 rounded-sm text-sm font-semibold tracking-wider text-[#ede9df] hover:text-[#c9a227] bg-[#0d1c45]"
             >
               [{item.label}]
             </button>
           ))}
 
-          <div className="pt-3 border-t border-white/10 flex flex-col gap-2">
+          <div className="pt-3 border-t border-[#c9a227]/20 flex flex-col gap-2">
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 handleDirectDownloadResume();
               }}
-              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-white text-black flex items-center justify-center gap-2"
+              className="w-full py-2.5 rounded-sm text-xs font-semibold bg-[#ede9df] text-[#060c1d] flex items-center justify-center gap-2"
             >
-              <Download className="w-3.5 h-3.5 text-black" />
+              <IconDownload className="w-3.5 h-3.5" />
               <span>Download Resume PDF</span>
             </button>
 
@@ -188,10 +167,9 @@ export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, 
                   setMobileMenuOpen(false);
                   onInstallApp();
                 }}
-                className="w-full py-2.5 rounded-xl text-xs font-semibold bg-royal-700 text-gold-light border border-gold/40 flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-sm text-xs font-semibold bg-[#12275e] text-[#c9a227] border border-[#c9a227]/40 text-center"
               >
-                <Smartphone className="w-3.5 h-3.5 text-gold" />
-                <span>Install Portfolio App</span>
+                Install Portfolio App
               </button>
             )}
 
@@ -200,7 +178,7 @@ export default function Navigation({ onOpenContact, onOpenResume, onInstallApp, 
                 setMobileMenuOpen(false);
                 if (onOpenContact) onOpenContact();
               }}
-              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-white/10 text-white border border-white/20 text-center"
+              className="w-full py-2.5 rounded-sm text-xs font-semibold bg-[#0d1c45] text-[#ede9df] border border-[#c9a227]/25 text-center"
             >
               Let's Talk
             </button>

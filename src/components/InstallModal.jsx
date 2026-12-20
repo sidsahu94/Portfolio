@@ -1,48 +1,53 @@
 import React from 'react';
-import { X, Download, Smartphone, Laptop, Share, PlusSquare } from 'lucide-react';
+import { IconClose, IconDownload } from './Icons';
 
-export default function InstallModal({ isOpen, onClose, onInstall, isInstalled, isIos }) {
+export default function InstallModal({ isOpen, onClose, onInstall, isIos }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-xl animate-fadeIn">
-      <div 
-        className="relative w-full max-w-md bg-[#0a122c] border border-gold/40 rounded-3xl shadow-2xl p-6 text-white"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#060c1d]/90"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="install-modal-title"
+    >
+      <div
+        className="relative w-full max-w-md bg-[#09132e] border border-[#c9a227]/40 rounded-sm p-6 text-[#ede9df]"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors"
+          aria-label="Close install dialog"
+          className="absolute top-4 right-4 p-1.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/30 text-[#ede9df] transition-colors"
         >
-          <X className="w-5 h-5" />
+          <IconClose className="w-4 h-4" />
         </button>
 
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold to-gold-dark text-black font-serif font-bold text-lg flex items-center justify-center shadow-gold-glow">
+          <div className="w-11 h-11 rounded-sm bg-[#c9a227] text-[#060c1d] font-serif font-bold text-base flex items-center justify-center">
             SS
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white">Install Portfolio App</h3>
-            <p className="text-xs text-gold/90">Instant Access on Mobile, Tablet &amp; Desktop</p>
+            <h3 id="install-modal-title" className="text-lg font-bold text-[#ede9df]">Install Portfolio App</h3>
+            <p className="text-xs text-[#c9a227]">Access across Mobile, Tablet, and Desktop</p>
           </div>
         </div>
 
         {isIos ? (
-          <div className="space-y-3 py-2 text-xs text-white/80">
+          <div className="space-y-3 py-2 text-xs text-[#ede9df]/80">
             <p>To install on iPhone or iPad:</p>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-royal-950/60 border border-royal-600/30">
-              <Share className="w-5 h-5 text-gold shrink-0" />
-              <span>1. Tap the <strong>Share</strong> button at the bottom of Safari.</span>
+            <div className="p-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/35">
+              1. Tap the <strong>Share</strong> button in Safari.
             </div>
-            <div className="flex items-center gap-2.5 p-3 rounded-xl bg-royal-950/60 border border-royal-600/30">
-              <PlusSquare className="w-5 h-5 text-gold shrink-0" />
-              <span>2. Scroll down and select <strong>"Add to Home Screen"</strong>.</span>
+            <div className="p-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/35">
+              2. Scroll down and select <strong>"Add to Home Screen"</strong>.
             </div>
           </div>
         ) : (
           <div className="space-y-4 py-2">
-            <p className="text-xs text-white/70 leading-relaxed font-light">
-              Install this portfolio as a native app on your device for zero-lag 60 FPS offline access, instant launch, and immersive fullscreen view.
+            <p className="text-xs text-[#ede9df]/75 leading-relaxed">
+              Install this portfolio as an offline-capable Progressive Web App for instant launch and standalone viewing.
             </p>
 
             <button
@@ -50,21 +55,17 @@ export default function InstallModal({ isOpen, onClose, onInstall, isInstalled, 
                 onInstall();
                 onClose();
               }}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-gold-light via-gold to-gold-dark text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-gold-glow hover:brightness-110 transition-all"
+              className="w-full py-3 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
             >
-              <Download className="w-4 h-4 text-black" />
+              <IconDownload className="w-4 h-4" />
               <span>Install to Device</span>
             </button>
           </div>
         )}
 
-        <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-white/50">
-          <span className="flex items-center gap-1.5">
-            <Smartphone className="w-3.5 h-3.5 text-gold" /> Mobile &amp; Tablet
-          </span>
-          <span className="flex items-center gap-1.5">
-            <Laptop className="w-3.5 h-3.5 text-gold" /> Windows &amp; Mac
-          </span>
+        <div className="mt-4 pt-4 border-t border-[#c9a227]/20 flex items-center justify-between text-[11px] text-[#ede9df]/55">
+          <span>Mobile and Tablet</span>
+          <span>Windows and macOS</span>
         </div>
       </div>
     </div>

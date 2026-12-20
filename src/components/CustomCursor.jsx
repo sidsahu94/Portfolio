@@ -7,7 +7,6 @@ export default function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Only run on desktop/pointer devices
     if (window.matchMedia('(pointer: coarse)').matches) return;
 
     let mouseX = window.innerWidth / 2;
@@ -25,22 +24,15 @@ export default function CustomCursor() {
         dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
 
-      // Check if hovering interactive element
       const target = e.target;
       const isInteractive = target.closest('button, a, input, textarea, [data-interactive="true"], [role="button"]');
       setIsHovered(!!isInteractive);
     };
 
-    const onMouseLeave = () => {
-      setIsVisible(false);
-    };
-
-    const onMouseEnter = () => {
-      setIsVisible(true);
-    };
+    const onMouseLeave = () => setIsVisible(false);
+    const onMouseEnter = () => setIsVisible(true);
 
     const loop = () => {
-      // Smooth lerp for trailing aura
       auraX += (mouseX - auraX) * 0.18;
       auraY += (mouseY - auraY) * 0.18;
 
@@ -71,26 +63,22 @@ export default function CustomCursor() {
       {/* Crisp Center Dot */}
       <div
         ref={dotRef}
-        className={`fixed -left-1 -top-1 w-2 h-2 rounded-full transition-transform duration-75 ease-out
-          ${isHovered ? 'bg-gold-light scale-150 shadow-[0_0_12px_#ffd700]' : 'bg-white shadow-[0_0_10px_rgba(255,255,255,0.9)]'}
-        `}
+        className={`fixed -left-1 -top-1 w-2 h-2 rounded-full ${
+          isHovered ? 'bg-[#c9a227]' : 'bg-[#ede9df]'
+        }`}
         style={{ willChange: 'transform' }}
       />
 
-      {/* Trailing Aura Ring */}
+      {/* Clean Trailing Hairline Ring */}
       <div
         ref={auraRef}
-        className={`fixed -left-5 -top-5 rounded-full pointer-events-none transition-all duration-300 ease-out flex items-center justify-center
-          ${isHovered 
-            ? 'w-16 h-16 -left-8 -top-8 border-2 border-gold/80 bg-royal-600/15 shadow-[0_0_30px_rgba(212,175,55,0.4)] scale-110' 
-            : 'w-10 h-10 border border-white/40 bg-royal-400/5 shadow-[0_0_20px_rgba(37,99,235,0.25)] scale-100'}
-        `}
+        className={`fixed rounded-full pointer-events-none transition-[width,height,border-color] duration-150 ${
+          isHovered
+            ? 'w-11 h-11 -left-[22px] -top-[22px] border border-[#c9a227]'
+            : 'w-8 h-8 -left-4 -top-4 border border-[#ede9df]/50'
+        }`}
         style={{ willChange: 'transform' }}
-      >
-        {isHovered && (
-          <div className="w-2 h-2 rounded-full bg-gold/40 animate-ping" />
-        )}
-      </div>
+      />
     </div>
   );
 }
