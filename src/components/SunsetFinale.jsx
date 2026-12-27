@@ -241,7 +241,12 @@ export default function SunsetFinale({ onBackToTop }) {
     );
     observer.observe(section);
 
+    let lastWidth = Math.round(section.getBoundingClientRect().width);
     const onResize = () => {
+      const nextWidth = Math.round(section.getBoundingClientRect().width);
+      // Ignore mobile URL bar height jitter so the finale never flashes/redraws on scroll
+      if (Math.abs(nextWidth - lastWidth) < 12) return;
+      lastWidth = nextWidth;
       cancelAnimationFrame(rafId);
       setup();
       if (started) {

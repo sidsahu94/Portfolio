@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sidhanta-portfolio-v1';
+const CACHE_NAME = 'sidhanta-portfolio-v2';
 const CORE_ASSETS = [
   '/',
   '/index.html',
@@ -29,6 +29,22 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
+
+  // Network-first for HTML navigations so new deployments never serve stale HTML/JS pairs
+  if (event.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('/index.html')))
+    );
+    return;
+  }
 
   // Cache-first for WebP frames to ensure zero latency and instant 60 FPS playback
   if (url.pathname.includes('/frames/') || url.pathname.endsWith('.webp')) {

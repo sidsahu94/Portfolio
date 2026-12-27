@@ -779,6 +779,7 @@ export default function PaintBrushesOverlay({
     let rafId = 0;
     let lastTime = performance.now();
     let lastDoneCount = -1;
+    let lastProgressPush = 0;
     let smoothActivity = 0;
 
     // Ensure cover canvas is visible on replay
@@ -810,11 +811,11 @@ export default function PaintBrushesOverlay({
       const open = [];
       for (const t of tasks) {
         if (t.done) continue;
-        if (t.bottom < top - 80 && !t.busy) {
+        if (t.bottom < top - 100 && !t.busy) {
           instantTask(t);
           continue;
         }
-        if (!atEnd && t.top > top + vh * 0.96) continue;
+        if (t.top > top + vh * 0.98) continue;
         if (t.busy) continue;
         if (!t.needs.every((n) => n.done)) continue;
         open.push(t);
@@ -929,8 +930,12 @@ export default function PaintBrushesOverlay({
       if (onActivityRef.current) onActivityRef.current(smoothActivity, now / 1000);
 
       const doneCount = tasks.reduce((acc, t) => acc + (t.done ? 1 : 0), 0);
-      if (doneCount !== lastDoneCount) {
+      if (
+        doneCount !== lastDoneCount &&
+        (doneCount === tasks.length || now - lastProgressPush > 180)
+      ) {
         lastDoneCount = doneCount;
+        lastProgressPush = now;
         if (onProgressRef.current) onProgressRef.current([doneCount, tasks.length]);
       }
 
