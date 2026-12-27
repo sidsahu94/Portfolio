@@ -10,6 +10,7 @@ import InstallModal from './components/InstallModal';
 import ProjectModal from './components/ProjectModal';
 import LegalModal from './components/LegalModal';
 import CustomCursor from './components/CustomCursor';
+import PaintBrushesOverlay from './components/PaintBrushesOverlay';
 
 export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -67,6 +68,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#c9a227] selection:text-[#060c1d]">
+      <PaintBrushesOverlay />
       <CustomCursor />
 
       <Navigation
