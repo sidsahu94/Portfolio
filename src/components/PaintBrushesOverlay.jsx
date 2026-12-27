@@ -121,9 +121,32 @@ function washElement(el, f) {
   }
 }
 
-export default function PaintBrushesOverlay() {
+export default function PaintBrushesOverlay({
+  paused = false,
+  speed = 1,
+  replayKey = 0,
+  onProgress,
+  onActivity,
+}) {
   const coverCanvasRef = useRef(null);
   const glCanvasRef = useRef(null);
+  const pausedRef = useRef(paused);
+  const speedRef = useRef(speed);
+  const onProgressRef = useRef(onProgress);
+  const onActivityRef = useRef(onActivity);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+  useEffect(() => {
+    onProgressRef.current = onProgress;
+  }, [onProgress]);
+  useEffect(() => {
+    onActivityRef.current = onActivity;
+  }, [onActivity]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -755,11 +778,25 @@ export default function PaintBrushesOverlay() {
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastDoneCount = -1;
+    let smoothActivity = 0;
+
+    // Ensure cover canvas is visible on replay
+    coverCanvas.style.display = 'block';
+    coverCanvas.style.opacity = '1';
+    coverCanvas.style.transition = 'none';
 
     const frame = (now) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+      const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
+      if (pausedRef.current) {
+        if (onActivityRef.current) onActivityRef.current(0, now / 1000);
+        rafId = requestAnimationFrame(frame);
+        return;
+      }
+
+      const dt = rawDt * (speedRef.current || 1);
       const top = window.scrollY;
       const vh = window.innerHeight;
       const atEnd = top + vh >= document.documentElement.scrollHeight - 10;
@@ -800,6 +837,7 @@ export default function PaintBrushesOverlay() {
       }
 
       // Step every brush
+      let activePress = 0;
       for (const a of agents) {
         const px = a.x;
         const py = a.y;
@@ -828,6 +866,7 @@ export default function PaintBrushesOverlay() {
           }
         } else if (a.state === 'work' && a.task) {
           press = 1;
+          activePress += a.want === 'wide' ? 2.5 : 1;
           a.t += dt / a.task.dur;
           const f = clamp(a.t, 0, 1);
           const [nx, ny] = a.task.getPos(f);
@@ -886,6 +925,15 @@ export default function PaintBrushesOverlay() {
         .sort((a, b) => a.y - b.y);
       drawBrushes(visible);
 
+      smoothActivity += (Math.min(1, activePress / 5) - smoothActivity) * Math.min(1, rawDt * 10);
+      if (onActivityRef.current) onActivityRef.current(smoothActivity, now / 1000);
+
+      const doneCount = tasks.reduce((acc, t) => acc + (t.done ? 1 : 0), 0);
+      if (doneCount !== lastDoneCount) {
+        lastDoneCount = doneCount;
+        if (onProgressRef.current) onProgressRef.current([doneCount, tasks.length]);
+      }
+
       rafId = requestAnimationFrame(frame);
     };
 
@@ -900,7 +948,7 @@ export default function PaintBrushesOverlay() {
       // Safety: ensure every element is fully visible on unmount
       registeredEls.forEach((el) => washElement(el, 1));
     };
-  }, []);
+  }, [replayKey]);
 
   return (
     <>

@@ -1,16 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import CharacterCanvas from './components/CharacterCanvas';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import WorkSection from './components/WorkSection';
 import AboutSection from './components/AboutSection';
 import ContactSection from './components/ContactSection';
+import SunsetFinale from './components/SunsetFinale';
 import ResumeModal from './components/ResumeModal';
 import InstallModal from './components/InstallModal';
 import ProjectModal from './components/ProjectModal';
 import LegalModal from './components/LegalModal';
 import CustomCursor from './components/CustomCursor';
 import PaintBrushesOverlay from './components/PaintBrushesOverlay';
+import PaintControlTray from './components/PaintControlTray';
+import { paintSound } from './utils/PaintSound';
+
+const SPEEDS = [1, 2, 0.5];
 
 export default function App() {
   const [isResumeOpen, setIsResumeOpen] = useState(false);
@@ -20,6 +25,57 @@ export default function App() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstallable, setIsInstallable] = useState(false);
   const [isIos, setIsIos] = useState(false);
+  const [paintPaused, setPaintPaused] = useState(false);
+  const [paintSpeed, setPaintSpeed] = useState(1);
+  const [paintSoundOn, setPaintSoundOn] = useState(false);
+  const [paintReplayKey, setPaintReplayKey] = useState(0);
+  const [paintProgress, setPaintProgress] = useState([0, 0]);
+
+  const handleTogglePause = useCallback(() => setPaintPaused((p) => !p), []);
+  const handleCycleSpeed = useCallback(() => {
+    setPaintSpeed((s) => SPEEDS[(SPEEDS.indexOf(s) + 1) % SPEEDS.length]);
+  }, []);
+  const handleToggleSound = useCallback(() => {
+    setPaintSoundOn(paintSound.toggle());
+  }, []);
+  const handleReplay = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    setPaintPaused(false);
+    setPaintReplayKey((k) => k + 1);
+  }, []);
+  const handleToggleFullscreen = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }, []);
+  const handlePaintActivity = useCallback((activity, t) => {
+    paintSound.update(activity, t);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (k === ' ' && (tag === 'BODY' || tag === 'HTML')) {
+        e.preventDefault();
+        handleTogglePause();
+      } else if (k === 's') {
+        handleCycleSpeed();
+      } else if (k === 'm') {
+        handleToggleSound();
+      } else if (k === 'r') {
+        handleReplay();
+      } else if (k === 'f') {
+        handleToggleFullscreen();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleTogglePause, handleCycleSpeed, handleToggleSound, handleReplay, handleToggleFullscreen]);
 
   useEffect(() => {
     const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -68,7 +124,13 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#c9a227] selection:text-[#060c1d]">
-      <PaintBrushesOverlay />
+      <PaintBrushesOverlay
+        paused={paintPaused}
+        speed={paintSpeed}
+        replayKey={paintReplayKey}
+        onProgress={setPaintProgress}
+        onActivity={handlePaintActivity}
+      />
       <CustomCursor />
 
       <Navigation
@@ -98,8 +160,21 @@ export default function App() {
           />
           <AboutSection />
           <ContactSection onOpenLegal={(type) => setLegalType(type)} />
+          <SunsetFinale onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         </div>
       </main>
+
+      <PaintControlTray
+        progress={paintProgress}
+        paused={paintPaused}
+        speed={paintSpeed}
+        soundOn={paintSoundOn}
+        onTogglePause={handleTogglePause}
+        onCycleSpeed={handleCycleSpeed}
+        onToggleSound={handleToggleSound}
+        onReplay={handleReplay}
+        onToggleFullscreen={handleToggleFullscreen}
+      />
 
       <ResumeModal
         isOpen={isResumeOpen}

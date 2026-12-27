@@ -3,11 +3,11 @@ import { IconClose, IconExternal } from './Icons';
 
 export default function ProjectModal({ project, initialTab = 'specs', isOpen, onClose }) {
   const [activeTab, setActiveTab] = useState(initialTab);
-  const [iframeLoading, setIframeLoading] = useState(true);
+  const [checkedStep, setCheckedStep] = useState(0);
 
   useEffect(() => {
     setActiveTab(initialTab || 'specs');
-    setIframeLoading(true);
+    setCheckedStep(0);
   }, [project, initialTab]);
 
   if (!isOpen || !project) return null;
@@ -47,17 +47,14 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
               Architecture
             </button>
             <button
-              onClick={() => {
-                setIframeLoading(true);
-                setActiveTab('demo');
-              }}
+              onClick={() => setActiveTab('demo')}
               className={`px-3 py-1.5 rounded-sm text-xs font-semibold border transition-colors ${
                 activeTab === 'demo'
                   ? 'bg-[#c9a227] text-[#060c1d] border-[#c9a227]'
                   : 'bg-[#0d1c45] text-[#ede9df]/80 border-[#355cc2]/35'
               }`}
             >
-              Live Product Demo
+              Live Launch
             </button>
             <button
               onClick={onClose}
@@ -72,39 +69,55 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
           {activeTab === 'demo' ? (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#ede9df]/75">
-                <span className="font-mono">{project.liveUrl}</span>
-                <a
-                  href={project.liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[#c9a227] hover:underline font-semibold"
-                >
-                  <span>Open in New Tab</span>
-                  <IconExternal className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              <div className="relative w-full h-[460px] bg-[#060c1d] border border-[#c9a227]/30 rounded-sm overflow-hidden">
-                {iframeLoading && (
-                  <div className="absolute inset-0 z-10 p-6 flex flex-col gap-4 bg-[#060c1d] animate-pulse">
-                    <div className="h-6 w-1/3 bg-[#0d1c45]" />
-                    <div className="h-4 w-2/3 bg-[#09132e]" />
-                    <div className="flex-1 bg-[#09132e] border border-[#355cc2]/25" />
+            <div className="space-y-5">
+              <div className="p-6 sm:p-8 rounded-sm bg-[#060c1d] border border-[#c9a227]/35 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#c9a227]/20 pb-4">
+                  <div className="space-y-1">
+                    <span className="inline-block px-2 py-0.5 rounded-sm text-[10px] font-mono uppercase tracking-wider bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
+                      {project.category}
+                    </span>
+                    <h3 className="text-2xl font-bold text-[#ede9df]">{project.title}</h3>
+                    <p className="text-xs font-mono text-[#c9a227] break-all">{project.liveUrl}</p>
                   </div>
-                )}
-                <iframe
-                  title={`${project.title} Live Product Demo`}
-                  src={project.liveUrl}
-                  onLoad={() => setIframeLoading(false)}
-                  className="w-full h-full border-0 bg-[#0c0c0c]"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                />
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#c9a227] text-[#060c1d] hover:bg-[#d9b648] transition-colors"
+                  >
+                    <span>Open Live Site</span>
+                    <IconExternal className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <p className="text-xs sm:text-sm text-[#ede9df]/80 leading-relaxed">
+                  {project.description}
+                </p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {(project.details || []).map((detail, idx) => (
+                    <button
+                      type="button"
+                      key={idx}
+                      onClick={() => setCheckedStep(idx)}
+                      className={`text-left p-3.5 rounded-sm border transition-colors ${
+                        checkedStep === idx
+                          ? 'bg-[#0d1c45] border-[#c9a227]/60 text-[#ede9df]'
+                          : 'bg-[#09132e] border-[#355cc2]/30 text-[#ede9df]/75 hover:border-[#c9a227]/35'
+                      }`}
+                    >
+                      <div className="text-[10px] font-mono text-[#c9a227] mb-1">
+                        HIGHLIGHT 0{idx + 1}
+                      </div>
+                      <p className="text-xs leading-relaxed">{detail}</p>
+                    </button>
+                  ))}
+                </div>
+
+                <p className="text-[11px] text-[#ede9df]/60 pt-1">
+                  Embedded previews are disabled by the host&apos;s security headers (X-Frame-Options / CSP), so launching directly in a new tab gives you the full live app. Free hosting tiers may take a few seconds to wake on first request.
+                </p>
               </div>
-              <p className="text-[11px] text-[#ede9df]/55">
-                Note: Free hosting tiers may take a few seconds to wake on first load. Use "Open in New Tab" if the target host restricts iframe embedding.
-              </p>
             </div>
           ) : (
             <>

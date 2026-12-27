@@ -3,6 +3,40 @@ import { IconExternal } from './Icons';
 
 const projects = [
   {
+    id: 'sid-algo-terminal',
+    title: 'Sid Algo Terminal',
+    category: 'Fintech',
+    subtitle: 'Algorithmic Trading Platform & Terminal',
+    description:
+      'Custom web-based trading platform and terminal built for streamlined market monitoring, strategy workflows, and responsive order-screen ergonomics.',
+    tech: ['Full Stack', 'JavaScript', 'REST APIs', 'Render', 'Responsive UI'],
+    liveUrl: 'https://sid-algo-terminal.onrender.com',
+    githubUrl: 'https://github.com/sidsahu94',
+    badge: 'Trading Platform',
+    details: [
+      'Built a dedicated terminal-style web interface deployed live on Render.',
+      'Designed clear, high-contrast data layout tailored for rapid trading workflows.',
+      'Optimized responsive behavior across desktop and mobile viewports.'
+    ]
+  },
+  {
+    id: 'infinite-heroes',
+    title: 'Infinite Heroes',
+    category: 'Interactive / Web',
+    subtitle: 'Interactive Web Application',
+    description:
+      'Interactive web experience deployed on Render, focused on engaging client-side presentation and responsive browser performance.',
+    tech: ['Full Stack', 'JavaScript', 'HTML5', 'CSS3', 'Render'],
+    liveUrl: 'https://infinite-heroes-w3dr.onrender.com',
+    githubUrl: 'https://github.com/sidsahu94',
+    badge: 'Web Experience',
+    details: [
+      'Developed and deployed as a live standalone web application on Render.',
+      'Structured for smooth interaction and clean responsiveness across devices.',
+      'Integrated directly into the portfolio showcase with instant live launch.'
+    ]
+  },
+  {
     id: 'ultimate-social',
     title: 'Ultimate Social',
     category: 'Real-Time / Systems',
@@ -76,7 +110,7 @@ const projects = [
 
 export default function WorkSection({ onSelectProject }) {
   const [filter, setFilter] = useState('All');
-  const categories = ['All', 'Real-Time / Systems', 'MERN Stack', 'Fintech', 'Web3 / Blockchain'];
+  const categories = ['All', 'Fintech', 'Interactive / Web', 'Real-Time / Systems', 'MERN Stack', 'Web3 / Blockchain'];
 
   const filteredProjects =
     filter === 'All' ? projects : projects.filter((p) => p.category === filter);
