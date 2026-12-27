@@ -1,9 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 
 /*
- * 3D WebGL2 brush renderer ported directly from Paint_Brush_Portfolio (js/brushes.js)
- * with 12 ongoing brushes sweeping across the existing portfolio.
- * Leaves all portfolio photos, colors, layout, and interactions completely untouched.
+ * True choreographed "blank-to-painted" 12-brush engine inspired directly by
+ * Paint_Brush_Portfolio (js/brushes.js + js/crew.js + js/main.js).
+ *
+ * - Starts on the portfolio's own dark canvas base (#0c0c0c)
+ * - 12 3D WebGL2 brushes (1 wide hake + 2 pencils + 9 flat/round brushes) fly in,
+ *   rule pencil guide lines, scrub open the real hero portrait, and wash/paint
+ *   every real DOM element into existence stroke by stroke.
+ * - Scroll down and the crew follows you to paint each section (#work, #about, #contact).
+ * - Leaves zero stray lines once painted, and never alters any photo, color, font, or layout.
  */
 
 const BRUSH_VS = `#version 300 es
@@ -55,7 +61,7 @@ void main(){
   o=vec4(c,1.)*uAlpha;
 }`;
 
-/* Exact brush profiles from Paint_Brush_Portfolio: [t, half-width, half-depth, part] */
+/* Exact 3D brush profiles from Paint_Brush_Portfolio */
 const FLAT = [
   [0, .40, .015, 0], [.02, .47, .05, 0], [.08, .52, .10, 0], [.16, .52, .135, 0], [.225, .49, .13, 0],
   [.225, .505, .145, 1], [.25, .50, .15, 1], [.31, .36, .17, 1], [.36, .20, .185, 1],
@@ -80,7 +86,6 @@ const PENCIL = [
 ];
 const KIND = { flat: [FLAT, .225, 28], round: [ROUND, .225, 24], wide: [WIDE, .30, 28], pencil: [PENCIL, .03, 6] };
 
-/* Exact handle palettes from Paint_Brush_Portfolio */
 const HANDLES = [
   ['#B3201A', '#17161A'],
   ['#17161A', '#FFC20E'],
@@ -90,17 +95,6 @@ const HANDLES = [
   ['#E9E4D6', '#17161A'],
   ['#7A2A16', '#E5B24A'],
   ['#E8A300', '#17161A'],
-];
-
-/* Loaded bristle paint colors sampled strictly from this portfolio's existing palette */
-const PORTFOLIO_PAINTS = [
-  '#c9a227', // gold accent
-  '#d9b648', // warm gold
-  '#18347a', // royal blue mid
-  '#0d1c45', // royal elevated
-  '#355cc2', // royal highlight
-  '#ede9df', // ivory text
-  '#09132e', // royal surface
 ];
 
 const TOTAL_BRUSHES = 12;
@@ -114,83 +108,38 @@ const unit = (a) => {
   return [a[0] / l, a[1] / l, a[2] / l];
 };
 
-function makeStrokePath(rect, seed) {
-  const pad = 8;
-  const x0 = rect.x - pad;
-  const y0 = rect.y - pad;
-  const w = Math.max(60, rect.w + pad * 2);
-  const h = Math.max(28, rect.h + pad * 2);
-  const mode = seed % 3;
-  const pts = [];
-
-  if (mode === 0) {
-    // Sweeping horizontal zig-zag strokes across element
-    const rows = clamp(Math.round(h / 55), 2, 4);
-    for (let i = 0; i < rows; i++) {
-      const y = y0 + ((i + 0.5) / rows) * h;
-      const dir = i % 2 === 0 ? 1 : -1;
-      const a = dir > 0 ? x0 : x0 + w;
-      const b = dir > 0 ? x0 + w : x0;
-      const midY = y + Math.sin(seed + i * 1.9) * Math.min(14, h * 0.12);
-      pts.push([a, y], [a + (b - a) * 0.5, midY], [b, y + (i % 2 ? 4 : -4)]);
-    }
-  } else if (mode === 1) {
-    // Diagonal painterly strokes
-    const cols = clamp(Math.round(w / 95), 2, 4);
-    for (let i = 0; i < cols; i++) {
-      const fx = i / Math.max(1, cols - 1);
-      const bx = x0 + fx * w * 0.85;
-      const by = y0 + (i % 2 ? h : 0);
-      const ex = bx + Math.min(w * 0.4, 140);
-      const ey = y0 + (i % 2 ? 0 : h);
-      pts.push([bx, by], [(bx + ex) * 0.5 + 12, (by + ey) * 0.5], [ex, ey]);
-    }
+function washElement(el, f) {
+  if (!el) return;
+  if (f >= 1) {
+    el.classList.remove('paint-unpainted', 'paint-unpainted-hidden');
+    el.style.removeProperty('--paint-w');
+    el.dataset.paintDone = 'true';
   } else {
-    // Loose figure-eight / spiral accent sweep
-    const cx = x0 + w * 0.5;
-    const cy = y0 + h * 0.5;
-    const rx = Math.min(w * 0.48, 260);
-    const ry = Math.min(h * 0.45, 110);
-    const steps = 10;
-    for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * Math.PI * 2 + seed;
-      pts.push([cx + Math.cos(t) * rx, cy + Math.sin(t * 2) * ry * 0.7]);
-    }
+    el.classList.remove('paint-unpainted-hidden');
+    el.classList.add('paint-unpainted');
+    el.style.setProperty('--paint-w', (f * 118).toFixed(1));
   }
-
-  return pts;
-}
-
-function samplePolyline(pts, f) {
-  const n = pts.length - 1;
-  if (n <= 0) return pts[0] || [0, 0];
-  const scaled = clamp(f, 0, 1) * n;
-  const i = Math.min(n - 1, Math.floor(scaled));
-  const t = scaled - i;
-  const a = pts[i];
-  const b = pts[i + 1];
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 
 export default function PaintBrushesOverlay() {
+  const coverCanvasRef = useRef(null);
   const glCanvasRef = useRef(null);
-  const trailCanvasRef = useRef(null);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducedMotion) return undefined;
 
+    const coverCanvas = coverCanvasRef.current;
     const glCanvas = glCanvasRef.current;
-    const trailCanvas = trailCanvasRef.current;
-    if (!glCanvas || !trailCanvas) return undefined;
+    if (!coverCanvas || !glCanvas) return undefined;
 
+    const coverCtx = coverCanvas.getContext('2d');
     const gl = glCanvas.getContext('webgl2', {
       alpha: true,
       antialias: true,
       premultipliedAlpha: true,
     });
-    const ctx = trailCanvas.getContext('2d');
-    if (!gl || !ctx) return undefined;
+    if (!coverCtx || !gl) return undefined;
 
     let prog = null;
     let U = {};
@@ -256,9 +205,35 @@ export default function PaintBrushesOverlay() {
       return undefined;
     }
 
-    let w = window.innerWidth;
+    let w = document.documentElement.clientWidth || window.innerWidth;
     let h = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let heroCoverDone = false;
+    let heroCoverFaded = false;
+
+    const fillCanvasBase = () => {
+      coverCtx.save();
+      coverCtx.globalCompositeOperation = 'source-over';
+      coverCtx.fillStyle = '#0c0c0c';
+      coverCtx.fillRect(0, 0, w, h);
+
+      // Subtle tactile woven canvas grain on the blank surface before painting begins
+      coverCtx.strokeStyle = 'rgba(201, 162, 39, 0.035)';
+      coverCtx.lineWidth = 1;
+      for (let x = 0; x < w; x += 18) {
+        coverCtx.beginPath();
+        coverCtx.moveTo(x, 0);
+        coverCtx.lineTo(x, h);
+        coverCtx.stroke();
+      }
+      for (let y = 0; y < h; y += 18) {
+        coverCtx.beginPath();
+        coverCtx.moveTo(0, y);
+        coverCtx.lineTo(w, y);
+        coverCtx.stroke();
+      }
+      coverCtx.restore();
+    };
 
     const resize = () => {
       w = document.documentElement.clientWidth || window.innerWidth;
@@ -270,11 +245,14 @@ export default function PaintBrushesOverlay() {
       glCanvas.style.width = `${w}px`;
       glCanvas.style.height = `${h}px`;
 
-      trailCanvas.width = Math.round(w * dpr);
-      trailCanvas.height = Math.round(h * dpr);
-      trailCanvas.style.width = `${w}px`;
-      trailCanvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!heroCoverDone) {
+        coverCanvas.width = Math.round(w * dpr);
+        coverCanvas.height = Math.round(h * dpr);
+        coverCanvas.style.width = `${w}px`;
+        coverCanvas.style.height = `${h}px`;
+        coverCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fillCanvasBase();
+      }
     };
 
     resize();
@@ -289,58 +267,347 @@ export default function PaintBrushesOverlay() {
     };
     glCanvas.addEventListener('webglcontextlost', onContextLost);
     glCanvas.addEventListener('webglcontextrestored', onContextRestored);
-    window.addEventListener('resize', resize);
 
-    // Collect real visible portfolio element rects so the 12 brushes paint the actual portfolio
-    const collectTargets = () => {
-      const selectors = 'h1, h2, h3, article, .surface-card, footer, section button, main section';
-      const nodes = document.querySelectorAll(selectors);
-      const list = [];
-      nodes.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width < 36 || r.height < 20) return;
-        if (r.bottom < -40 || r.top > h + 40) return;
-        if (r.right < 0 || r.left > w) return;
-        // Clamp huge hero section to visible window box
-        const x = Math.max(0, r.left);
-        const y = Math.max(0, r.top);
-        const rw = Math.min(w, r.right) - x;
-        const rh = Math.min(h, r.bottom) - y;
-        if (rw < 30 || rh < 16) return;
-        list.push({
-          x,
-          y,
-          w: rw,
-          h: rh,
-          cx: x + rw * 0.5,
-          cy: y + rh * 0.5,
-          priority: el.tagName === 'H1' || el.tagName === 'H2' ? 0 : el.tagName === 'ARTICLE' ? 1 : 2,
+    // ------------------------------------------------------------------
+    // Build the choreographed task list from the REAL portfolio elements
+    // ------------------------------------------------------------------
+    const tasks = [];
+    const registeredEls = new Set();
+
+    const addTask = (task) => {
+      tasks.push(
+        Object.assign(
+          {
+            kind: 'brush',
+            needs: [],
+            order: 1,
+            done: false,
+            busy: false,
+            top: 0,
+            bottom: 0,
+            x: w * 0.5,
+            dur: 0.7,
+            paint: '#c9a227',
+            size: 28,
+            onStart: null,
+            onProgress: null,
+            onDone: null,
+            getPos: () => [w * 0.5, h * 0.5],
+          },
+          task
+        )
+      );
+      return tasks[tasks.length - 1];
+    };
+
+    const pageRect = (el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.left + window.scrollX,
+        y: r.top + window.scrollY,
+        w: Math.max(20, r.width),
+        h: Math.max(16, r.height),
+      };
+    };
+
+    // Hide real elements initially until their brush paints them into view
+    const markUnpainted = (el) => {
+      if (!el || registeredEls.has(el)) return false;
+      registeredEls.add(el);
+      el.classList.add('paint-unpainted', 'paint-unpainted-hidden');
+      el.style.setProperty('--paint-w', '0');
+      return true;
+    };
+
+    // Bristle-reveal eraser on the hero cover canvas (reveals the REAL 360° portrait underneath!)
+    const carveCover = (x0, y0, x1, y1, brushWidth, softEdge = false) => {
+      if (heroCoverDone) return;
+      const dist = Math.hypot(x1 - x0, y1 - y0);
+      if (dist > 300) return;
+
+      coverCtx.save();
+      coverCtx.globalCompositeOperation = 'destination-out';
+      coverCtx.lineCap = 'round';
+      coverCtx.lineJoin = 'round';
+      coverCtx.strokeStyle = softEdge ? 'rgba(0,0,0,0.88)' : 'rgba(0,0,0,1)';
+      coverCtx.lineWidth = brushWidth;
+      coverCtx.beginPath();
+      coverCtx.moveTo(x0, y0);
+      coverCtx.lineTo(x1, y1);
+      coverCtx.stroke();
+
+      // Ragged bristle fringes along the carved opening
+      const steps = Math.max(1, Math.round(brushWidth / 14));
+      for (let i = 0; i < steps; i++) {
+        const off = ((i / Math.max(1, steps - 1)) - 0.5) * brushWidth * 1.12;
+        const nx = dist > 0.1 ? -(y1 - y0) / dist : 0;
+        const ny = dist > 0.1 ? (x1 - x0) / dist : 1;
+        coverCtx.lineWidth = Math.max(4, brushWidth * 0.22);
+        coverCtx.beginPath();
+        coverCtx.moveTo(x0 + nx * off, y0 + ny * off);
+        coverCtx.lineTo(x1 + nx * off, y1 + ny * off);
+        coverCtx.stroke();
+      }
+      coverCtx.restore();
+    };
+
+    // Subtle graphite guide line on the hero cover canvas before brushes paint headings/portrait
+    const drawPencilGuide = (x0, y0, x1, y1) => {
+      if (heroCoverDone) return;
+      coverCtx.save();
+      coverCtx.globalCompositeOperation = 'source-over';
+      coverCtx.strokeStyle = 'rgba(237, 233, 223, 0.22)';
+      coverCtx.lineWidth = 1.4;
+      coverCtx.beginPath();
+      coverCtx.moveTo(x0, y0);
+      coverCtx.lineTo(x1, y1);
+      coverCtx.stroke();
+      coverCtx.restore();
+    };
+
+    // Helper: create a smooth wash-reveal task for any real DOM element
+    const washTask = (el, o = {}) => {
+      if (!markUnpainted(el)) return null;
+      const b = pageRect(el);
+      const paint = o.paint || '#c9a227';
+      const dur = o.dur ?? clamp(b.w / 620, 0.42, 1.05);
+      const waveFreq = o.waveFreq ?? 14;
+      const isHeading = el.tagName === 'H1' || el.tagName === 'H2';
+
+      let prevNeeds = o.needs || [];
+      if (isHeading && o.withGuide) {
+        const guide = addTask({
+          kind: 'pencil',
+          order: (o.order ?? 1) - 0.5,
+          top: b.y,
+          bottom: b.y + b.h,
+          x: b.x,
+          dur: 0.42,
+          paint: '#ede9df',
+          size: 10,
+          needs: prevNeeds,
+          getPos: (f) => {
+            const x = f < 0.5 ? b.x - 20 + (b.w + 40) * (f * 2) : b.x + b.w + 20 - (b.w + 40) * ((f - 0.5) * 2);
+            const y = f < 0.5 ? b.y + 4 : b.y + b.h - 4;
+            return [x, y - window.scrollY];
+          },
+          onProgress: (f, px, py, nx, ny) => {
+            if (b.y < h) drawPencilGuide(px, py, nx, ny);
+          },
+        });
+        prevNeeds = [guide];
+      }
+
+      return addTask({
+        kind: o.kind || 'brush',
+        order: o.order ?? 1,
+        top: b.y,
+        bottom: b.y + b.h,
+        x: b.x,
+        dur,
+        paint,
+        size: o.size ?? clamp(b.h * 0.48, 22, 46),
+        needs: prevNeeds,
+        getPos: (f) => {
+          const x = b.x + b.w * f;
+          const y = b.y + b.h * (0.5 + 0.36 * Math.sin(f * waveFreq)) - window.scrollY;
+          return [x, y];
+        },
+        onStart: () => washElement(el, 0.01),
+        onProgress: (f) => washElement(el, f),
+        onDone: () => washElement(el, 1),
+      });
+    };
+
+    // ------------------------------------------------------------------
+    // STAGE 1: Hero Cover (Wide hake sweeps + Portrait pencil & paint!)
+    // ------------------------------------------------------------------
+    const portraitX0 = w < 768 ? 0 : w * 0.42;
+    const portraitW = w - portraitX0;
+    const portraitY0 = w < 768 ? 0 : h * 0.08;
+    const portraitH = w < 768 ? h * 0.55 : h * 0.88;
+
+    // 1a. Pencils sketch guide lines across the portrait first
+    const portraitSketch = [0, 1].map((idx) =>
+      addTask({
+        kind: 'pencil',
+        order: 0,
+        top: 0,
+        bottom: h * 0.6,
+        x: portraitX0 + portraitW * 0.5,
+        dur: 0.72,
+        paint: '#ede9df',
+        size: 10,
+        getPos: (f) => {
+          const y = portraitY0 + portraitH * (0.25 + idx * 0.35) + Math.sin(f * 10 + idx) * 26;
+          const x = idx === 0
+            ? portraitX0 + portraitW * (0.08 + 0.84 * f)
+            : portraitX0 + portraitW * (0.92 - 0.84 * f);
+          return [x, y];
+        },
+        onProgress: (f, px, py, nx, ny) => drawPencilGuide(px, py, nx, ny),
+      })
+    );
+
+    // 1b. Wide hake brush sweeps horizontally to paint open the hero backdrop (fast & crisp)
+    const heroSweepRows = w < 768 ? 5 : 4;
+    const sweepTasks = [];
+    let prevSweep = [];
+    for (let i = 0; i < heroSweepRows; i++) {
+      const yBase = ((i + 0.5) / heroSweepRows) * h;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const t = addTask({
+        kind: 'wide',
+        order: 0,
+        top: 0,
+        bottom: h,
+        x: dir > 0 ? 0 : w,
+        dur: 0.34,
+        paint: i % 2 === 0 ? '#09132e' : '#0c0c0c',
+        size: clamp((h / heroSweepRows) * 0.46, 52, 92),
+        needs: prevSweep,
+        getPos: (f) => {
+          const x = dir > 0 ? -40 + (w + 80) * f : w + 40 - (w + 80) * f;
+          const y = yBase + Math.sin(f * Math.PI * 2 + i) * 14;
+          return [x, y];
+        },
+        onProgress: (f, px, py, nx, ny) => carveCover(px, py, nx, ny, (h / heroSweepRows) * 1.48, true),
+      });
+      sweepTasks.push(t);
+      prevSweep = [t];
+    }
+
+    // 1c. Multiple brushes scrub diagonally across Sidhanta's real portrait to paint it in!
+    const portraitPaints = [];
+    const strips = 6;
+    for (let i = 0; i < strips; i++) {
+      const sy = portraitY0 + (i / strips) * portraitH;
+      const sh = portraitH / strips;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const t = addTask({
+        kind: 'brush',
+        order: 0.4,
+        top: sy,
+        bottom: sy + sh,
+        x: portraitX0 + portraitW * 0.5,
+        dur: 0.52,
+        paint: i % 2 === 0 ? '#c9a227' : '#ede9df',
+        size: clamp(sh * 0.55, 22, 42),
+        needs: portraitSketch,
+        getPos: (f) => {
+          const x = dir > 0
+            ? portraitX0 + portraitW * (0.04 + 0.92 * f)
+            : portraitX0 + portraitW * (0.96 - 0.92 * f);
+          const y = sy + sh * 0.5 + Math.sin(f * 12 + i) * (sh * 0.28);
+          return [x, y];
+        },
+        onProgress: (f, px, py, nx, ny) => carveCover(px, py, nx, ny, sh * 1.55, false),
+      });
+      portraitPaints.push(t);
+    }
+
+    const dismissCover = () => {
+      if (heroCoverDone) return;
+      heroCoverDone = true;
+      coverCanvas.style.transition = 'opacity 0.35s ease-out';
+      coverCanvas.style.opacity = '0';
+      setTimeout(() => {
+        heroCoverFaded = true;
+        coverCanvas.style.display = 'none';
+      }, 380);
+    };
+
+    // Finalize cover cleanly once portrait & backdrop sweeps complete
+    addTask({
+      kind: 'brush',
+      order: 0.85,
+      top: 0,
+      bottom: h,
+      x: w * 0.5,
+      dur: 0.04,
+      needs: [...sweepTasks, ...portraitPaints],
+      onDone: dismissCover,
+    });
+
+    // ------------------------------------------------------------------
+    // STAGE 2: Hero real DOM elements (nav, heading, bio, buttons, tags)
+    // ------------------------------------------------------------------
+    const headerEl = document.querySelector('header nav');
+    if (headerEl) {
+      washTask(headerEl, { order: 0.6, paint: '#09132e', dur: 0.65, size: 32, waveFreq: 8 });
+    }
+
+    const heroSection = document.querySelector('main section');
+    if (heroSection) {
+      const h1 = heroSection.querySelector('h1');
+      if (h1) {
+        washTask(h1, { order: 0.65, paint: '#c9a227', dur: 0.85, size: 40, withGuide: true, needs: [portraitSketch[0]] });
+      }
+      const eyebrow = h1?.previousElementSibling;
+      if (eyebrow) {
+        washTask(eyebrow, { order: 0.7, paint: '#ede9df', dur: 0.45, size: 22 });
+      }
+      const bio = heroSection.querySelector('p');
+      if (bio) {
+        washTask(bio, { order: 0.8, paint: '#09132e', dur: 0.65, size: 30, waveFreq: 16 });
+      }
+      const actionRow = heroSection.querySelector('button')?.parentElement?.parentElement;
+      if (actionRow) {
+        washTask(actionRow, { order: 0.9, paint: '#ede9df', dur: 0.58, size: 28, waveFreq: 10 });
+      }
+      const tags = heroSection.querySelectorAll('span.font-mono');
+      tags.forEach((tag, i) => {
+        if (i === 0) washTask(tag.parentElement, { order: 1.0, paint: '#18347a', dur: 0.5, size: 24, waveFreq: 8 });
+      });
+      const hint = heroSection.querySelector('.lg\\:flex');
+      if (hint) {
+        washTask(hint, { order: 1.1, paint: '#09132e', dur: 0.5, size: 24, waveFreq: 6 });
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // STAGE 3: Scroll-triggered sections (#work, #about, #contact)
+    // ------------------------------------------------------------------
+    const sectionIds = ['work', 'about', 'contact'];
+    sectionIds.forEach((id) => {
+      const sec = document.getElementById(id);
+      if (!sec) return;
+      const headingBlock = sec.querySelector('h2')?.parentElement;
+      const h2 = sec.querySelector('h2');
+      let hTask = null;
+      if (h2) {
+        hTask = washTask(h2, { order: 1, paint: '#c9a227', dur: 0.78, size: 38, withGuide: true });
+      }
+      if (headingBlock) {
+        const sub = headingBlock.querySelector('p');
+        if (sub) washTask(sub, { order: 1.1, paint: '#ede9df', dur: 0.55, size: 24, needs: hTask ? [hTask] : [] });
+      }
+
+      const cards = sec.querySelectorAll('article, .surface-card');
+      cards.forEach((card, i) => {
+        washTask(card, {
+          order: 1.05 + i * 0.04,
+          paint: i % 2 === 0 ? '#09132e' : '#18347a',
+          dur: 0.72,
+          size: 38,
+          waveFreq: 16,
         });
       });
 
-      if (!list.length) {
-        // Fallback regions spanning viewport
-        for (let i = 0; i < 6; i++) {
-          const rw = w * 0.38;
-          const rh = h * 0.28;
-          const x = (i % 2) * (w * 0.48) + w * 0.06;
-          const y = Math.floor(i / 2) * (h * 0.3) + h * 0.06;
-          list.push({ x, y, w: rw, h: rh, cx: x + rw * 0.5, cy: y + rh * 0.5, priority: 2 });
-        }
+      const footer = sec.querySelector('footer');
+      if (footer) {
+        washTask(footer, { order: 1.5, paint: '#c9a227', dur: 0.65, size: 26, waveFreq: 8 });
       }
-      return list;
-    };
+    });
 
-    // Build exact 12 brushes crew: 1 wide hake + 2 pencils + 9 flat/round brushes
-    const scaleForView = () => clamp(w / 1150, 0.48, 1);
-    const viewScale = scaleForView();
-
+    // ------------------------------------------------------------------
+    // Exact 12-brush crew (1 wide hake + 2 pencils + 9 flat/round brushes)
+    // ------------------------------------------------------------------
+    const viewScale = clamp(w / 1200, 0.52, 1);
     const agents = Array.from({ length: TOTAL_BRUSHES }, (_, i) => {
       const want = i === 0 ? 'wide' : i <= 2 ? 'pencil' : 'brush';
       const kind = want === 'brush' ? (i % 3 === 1 ? 'round' : 'flat') : want;
       const hPair = HANDLES[(i * 5 + 1) % HANDLES.length];
-      const rawSize = want === 'pencil' ? 10 : want === 'wide' ? 78 : 22 + (i % 3) * 6;
-      const baseSize = rawSize * viewScale;
       const f = (i * 0.618 + 0.2) % 1;
       const side = want === 'wide' ? 0 : i % 4;
       const hx = side === 0 ? -360 : side === 1 ? w + 180 : w * f;
@@ -353,16 +620,17 @@ export default function PaintBrushesOverlay() {
         handle: want === 'pencil' ? '#FFC20E' : want === 'wide' ? '#D9A668' : hPair[0],
         tip: want === 'pencil' ? '#E98E9C' : want === 'wide' ? '#B3201A' : hPair[1],
         hair: want === 'wide' ? '#E6D3AE' : ['#C08F55', '#8A5A30', '#E0C48E'][i % 3],
-        paint: want === 'pencil' ? '#ede9df' : PORTFOLIO_PAINTS[i % PORTFOLIO_PAINTS.length],
-        load: 0.72,
-        size: baseSize,
-        rawSize,
-        baseSize,
-        len: (want === 'pencil' ? 185 : want === 'wide' ? clamp(rawSize * 2.4, 210, 380) : clamp(110 + rawSize * 2.3, 150, 290)) * clamp(viewScale + 0.15, 0.58, 1),
+        paint: want === 'pencil' ? '#ede9df' : i % 2 === 0 ? '#c9a227' : '#18347a',
+        load: 0.75,
+        size: (want === 'pencil' ? 10 : want === 'wide' ? 76 : 26) * viewScale,
+        targetSize: (want === 'pencil' ? 10 : want === 'wide' ? 76 : 26) * viewScale,
+        len: (want === 'pencil' ? 185 : 220) * clamp(viewScale + 0.15, 0.58, 1),
         az: -0.9 + ((i % 5) - 2) * 0.09,
         az0: -0.9 + ((i % 5) - 2) * 0.09,
         tilt: 0.65,
         roll: 0.4,
+        hx,
+        hy,
         x: hx,
         y: hy,
         prevX: hx,
@@ -373,80 +641,51 @@ export default function PaintBrushesOverlay() {
         vx: 0,
         vy: 0,
         state: 'idle',
-        wait: 0.04 + i * 0.16,
+        wait: 0.02,
         t: 0,
-        flyDur: 0.45,
-        workDur: 2.2,
-        arc: 70,
-        bulge: 30,
+        flyDur: 0.35,
+        arc: 60,
+        bulge: 24,
         from: { x: hx, y: hy, z: 55 },
         to: { x: w * 0.5, y: h * 0.5 },
-        path: [],
-        seed: i * 17 + 3,
-        alpha: 0.92,
+        task: null,
+        alpha: 1,
       };
     });
 
-    const assignTask = (a, targets) => {
-      if (!targets.length) return;
-      // Spread the 12 brushes across distinct viewport quadrants/targets to avoid bunching
-      const slot = a.i % 4;
-      const qx = slot % 2 === 0 ? w * 0.25 : w * 0.75;
-      const qy = slot < 2 ? h * 0.3 : h * 0.72;
-      const near = targets.filter((t) => Math.hypot(t.cx - qx, t.cy - qy) < Math.max(w, h) * 0.48);
-      const pool = near.length ? near : targets;
-      const idx = (a.seed + Math.floor(Math.random() * pool.length)) % pool.length;
-      const target = pool[idx];
-      a.seed += 7;
-      a.path = makeStrokePath(target, a.seed);
-      const start = a.path[0];
-      const d = Math.hypot(start[0] - a.x, start[1] - a.y);
-
-      a.from = { x: a.x, y: a.y, z: a.z };
-      a.to = { x: start[0], y: start[1] };
-      a.t = 0;
-      a.flyDur = clamp(d / 1150, 0.32, 0.95);
-      a.workDur = a.want === 'wide' ? 2.4 + Math.random() * 1.4 : a.want === 'pencil' ? 1.8 + Math.random() * 1.2 : 1.7 + Math.random() * 1.6;
-      a.arc = clamp(d * 0.22, 24, 95);
-      a.bulge = (a.i % 2 ? 1 : -1) * clamp(d * 0.12, 14, 70);
-      a.paint = a.want === 'pencil' ? '#ede9df' : PORTFOLIO_PAINTS[(a.seed + a.i) % PORTFOLIO_PAINTS.length];
-      a.load = 0.78;
-      a.state = 'fly';
+    const completeTask = (t) => {
+      if (t.done) return;
+      t.done = true;
+      t.busy = false;
+      if (t.onDone) t.onDone();
     };
 
-    const drawTrailSegment = (a, x0, y0, x1, y1) => {
-      const dist = Math.hypot(x1 - x0, y1 - y0);
-      if (dist < 0.8 || dist > 180) return;
-
-      ctx.save();
-      ctx.lineCap = 'butt';
-      ctx.lineJoin = 'round';
-
-      if (a.want === 'pencil') {
-        ctx.strokeStyle = 'rgba(237, 233, 223, 0.28)';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.stroke();
-      } else {
-        const strokeW = a.want === 'wide' ? Math.max(18, a.size * 0.55) : clamp(a.size * 0.65, 8, 22);
-        const alpha = a.want === 'wide' ? 0.045 : 0.11;
-        const nx = -(y1 - y0) / dist;
-        const ny = (x1 - x0) / dist;
-        const strands = a.want === 'wide' ? 9 : 4;
-        ctx.strokeStyle = a.paint;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = Math.max(1.2, strokeW / strands * 1.35);
-        for (let s = 0; s < strands; s++) {
-          const off = ((s / Math.max(1, strands - 1)) - 0.5) * strokeW;
-          ctx.beginPath();
-          ctx.moveTo(x0 + nx * off, y0 + ny * off);
-          ctx.lineTo(x1 + nx * off, y1 + ny * off);
-          ctx.stroke();
-        }
+    const instantTask = (t) => {
+      if (t.done) return;
+      t.needs.forEach(instantTask);
+      if (t.onProgress) {
+        const [x0, y0] = t.getPos(0);
+        const [x1, y1] = t.getPos(1);
+        t.onProgress(1, x0, y0, x1, y1);
       }
-      ctx.restore();
+      completeTask(t);
+    };
+
+    const takeTask = (a, t) => {
+      a.task = t;
+      t.busy = true;
+      const [tx, ty] = t.getPos(0);
+      const d = Math.hypot(tx - a.x, ty - a.y);
+      a.from = { x: a.x, y: a.y, z: a.z };
+      a.to = { x: tx, y: ty };
+      a.targetSize = (t.size || 28) * viewScale;
+      a.paint = t.paint || a.paint;
+      a.t = 0;
+      a.flyDur = clamp(d / 1600, 0.18, 0.5);
+      a.arc = clamp(d * 0.25, 22, 85);
+      a.bulge = (a.i % 2 ? 1 : -1) * clamp(d * 0.1, 10, 48);
+      a.load = 0.78;
+      a.state = 'fly';
     };
 
     const drawBrushes = (list) => {
@@ -486,10 +725,9 @@ export default function PaintBrushesOverlay() {
         return m.n;
       };
 
-      // Soft closing contact shadows
       const soft = 10;
       gl.disable(gl.DEPTH_TEST);
-      gl.uniform1f(U.uShadow, 0.32 / soft);
+      gl.uniform1f(U.uShadow, 0.34 / soft);
       for (const b of list) {
         const n = bindBrush(b);
         for (let j = 0; j < soft; j++) {
@@ -500,7 +738,6 @@ export default function PaintBrushesOverlay() {
         }
       }
 
-      // 3D lacquered handles, ferrules, and bristles
       gl.uniform1f(U.uShadow, 0);
       gl.enable(gl.DEPTH_TEST);
       gl.depthFunc(gl.LEQUAL);
@@ -516,87 +753,112 @@ export default function PaintBrushesOverlay() {
       }
     };
 
-    let targets = collectTargets();
-    let targetRefreshTimer = 0;
     let rafId = 0;
     let lastTime = performance.now();
-
-    const onScroll = () => {
-      // Shift existing trails slightly or gently clear on rapid scroll so paint stays aligned
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
-      targetRefreshTimer = 0.25;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
 
     const frame = (now) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
-      targetRefreshTimer += dt;
-      if (targetRefreshTimer >= 0.25) {
-        targetRefreshTimer = 0;
-        targets = collectTargets();
+      const top = window.scrollY;
+      const vh = window.innerHeight;
+      const atEnd = top + vh >= document.documentElement.scrollHeight - 10;
+
+      // Never let the hero cover canvas obscure scrolled-down sections
+      if (top > vh * 0.2 && !heroCoverDone) {
+        dismissCover();
       }
 
-      // Slowly dry / fade painted bristle trails so portfolio remains 100% crisp & readable
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = `rgba(0, 0, 0, ${clamp(dt * 0.42, 0.006, 0.03)})`;
-      ctx.fillRect(0, 0, w, h);
-      ctx.restore();
+      // Dispatch ready tasks that are inside the viewport (or already scrolled past!)
+      const open = [];
+      for (const t of tasks) {
+        if (t.done) continue;
+        if (t.bottom < top - 80 && !t.busy) {
+          instantTask(t);
+          continue;
+        }
+        if (!atEnd && t.top > top + vh * 0.96) continue;
+        if (t.busy) continue;
+        if (!t.needs.every((n) => n.done)) continue;
+        open.push(t);
+      }
+      open.sort((a, b) => a.order - b.order || a.top - b.top);
 
+      const free = agents.filter((a) => a.state === 'idle' && a.wait <= 0);
+      for (const t of open) {
+        let best = null;
+        let bd = 1e9;
+        for (const a of free) {
+          if (a.want !== t.kind || a.task) continue;
+          const d = Math.hypot(a.x - t.x, a.y - (t.top - top));
+          if (d < bd) {
+            bd = d;
+            best = a;
+          }
+        }
+        if (best) takeTask(best, t);
+      }
+
+      // Step every brush
       for (const a of agents) {
         const px = a.x;
         const py = a.y;
         let press = 0;
 
-        if (a.state === 'idle') {
-          a.wait -= dt;
-          a.z += (48 - a.z) * Math.min(1, dt * 4);
-          if (a.wait <= 0) {
-            assignTask(a, targets);
-          }
-        } else if (a.state === 'fly') {
+        if (a.state === 'fly' && a.task) {
           a.t += dt / a.flyDur;
           const t = clamp(a.t, 0, 1);
           const e = ease(t);
-          const dx = a.to.x - a.from.x;
-          const dy = a.to.y - a.from.y;
+          const [tx, ty] = a.task.getPos(0);
+          const dx = tx - a.from.x;
+          const dy = ty - a.from.y;
           const d = Math.hypot(dx, dy) || 1;
           const k = Math.sin(e * Math.PI) * a.bulge;
           a.x = a.from.x + dx * e - (dy / d) * k;
           a.y = a.from.y + dy * e + (dx / d) * k;
           a.z = a.from.z * (1 - e) + Math.sin(e * Math.PI) * a.arc;
+          a.size += (a.targetSize - a.size) * Math.min(1, e * 1.4);
           if (t >= 1) {
             a.state = 'work';
             a.t = 0;
             a.z = 0;
             a.prevX = a.x;
             a.prevY = a.y;
+            if (a.task.onStart) a.task.onStart();
           }
-        } else if (a.state === 'work') {
+        } else if (a.state === 'work' && a.task) {
           press = 1;
-          a.t += dt / a.workDur;
+          a.t += dt / a.task.dur;
           const f = clamp(a.t, 0, 1);
-          const [nx, ny] = samplePolyline(a.path, ease(f));
-          drawTrailSegment(a, a.prevX, a.prevY, nx, ny);
+          const [nx, ny] = a.task.getPos(f);
+          if (a.task.onProgress) a.task.onProgress(f, a.prevX, a.prevY, nx, ny);
           a.prevX = nx;
           a.prevY = ny;
           a.x = nx;
           a.y = ny;
           a.z = 0;
-          a.load = Math.max(0.28, 0.78 - f * 0.45);
+          a.load = Math.max(0.3, 0.78 - f * 0.42);
           if (f >= 1) {
+            const finished = a.task;
+            a.task = null;
             a.state = 'idle';
-            a.wait = 0.08 + Math.random() * 0.28;
+            a.wait = 0.04;
+            completeTask(finished);
+          }
+        } else {
+          // Idle: drift cleanly off-screen just like Paint_Brush_Portfolio
+          a.wait -= dt;
+          if (a.wait < -0.2) {
+            const k = 1 - Math.exp(-dt * 2.2);
+            a.x += (a.hx - a.x) * k;
+            a.y += (a.hy - a.y) * k;
+            a.z += (65 - a.z) * k;
+          } else {
+            a.z += (34 - a.z) * Math.min(1, dt * 5);
           }
         }
 
-        // Bristle bend & handle tilt physics directly from Paint_Brush_Portfolio
+        // Bristle bend & handle tilt physics
         const ix = 1 / Math.max(dt, 0.004);
         const k = 1 - Math.exp(-dt * 16);
         a.vx += ((a.x - px) * ix - a.vx) * k;
@@ -605,6 +867,11 @@ export default function PaintBrushesOverlay() {
         const B = a.len * 0.2 * press * clamp(v / 700, 0.15, 1);
         a.bx += ((v > 5 ? (a.vx / v) * B : 0) - a.bx) * k;
         a.by += ((v > 5 ? (a.vy / v) * B : 0) - a.by) * k;
+        a.len += (
+          ((a.want === 'pencil' ? 185 : a.want === 'wide' ? clamp(a.size * 2.5, 210, 420) : clamp(120 + a.size * 2.35, 160, 320)) *
+            clamp(viewScale + 0.15, 0.58, 1)) -
+          a.len
+        ) * Math.min(1, dt * 12);
         a.az += (a.az0 + clamp(a.vx / 2600, -0.32, 0.32) - a.az) * k * 0.5;
         a.tilt += ((press ? 0.82 : 0.52) - a.tilt) * k * 0.5;
         if (v > 60 && press) {
@@ -622,24 +889,26 @@ export default function PaintBrushesOverlay() {
       rafId = requestAnimationFrame(frame);
     };
 
+    window.addEventListener('resize', resize);
     rafId = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
-      window.removeEventListener('scroll', onScroll);
       glCanvas.removeEventListener('webglcontextlost', onContextLost);
       glCanvas.removeEventListener('webglcontextrestored', onContextRestored);
+      // Safety: ensure every element is fully visible on unmount
+      registeredEls.forEach((el) => washElement(el, 1));
     };
   }, []);
 
   return (
     <>
       <canvas
-        ref={trailCanvasRef}
+        ref={coverCanvasRef}
         aria-hidden="true"
         className="fixed inset-0 w-full h-full pointer-events-none"
-        style={{ zIndex: 35 }}
+        style={{ zIndex: 34 }}
       />
       <canvas
         ref={glCanvasRef}

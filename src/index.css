@@ -60,3 +60,14 @@ body {
     cursor: none !important;
   }
 }
+
+/* Paint-reveal mask driven by the 12 3D brushes */
+.paint-unpainted {
+  -webkit-mask-image: linear-gradient(96deg, #000 calc(var(--paint-w, 0) * 1% - 14%), transparent calc(var(--paint-w, 0) * 1%));
+  mask-image: linear-gradient(96deg, #000 calc(var(--paint-w, 0) * 1% - 14%), transparent calc(var(--paint-w, 0) * 1%));
+}
+
+.paint-unpainted-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
