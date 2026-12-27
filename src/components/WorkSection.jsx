@@ -1,5 +1,23 @@
 import React, { useState } from 'react';
-import { IconExternal } from './Icons';
+import {
+  IconExternal,
+  IconTrade,
+  IconLayers,
+  IconNetwork,
+  IconLedger,
+  IconChain,
+  IconFeed,
+} from './Icons';
+import TiltCard from './TiltCard';
+
+const PROJECT_ICONS = {
+  'sid-algo-terminal': IconTrade,
+  'infinite-heroes': IconLayers,
+  'ultimate-social': IconNetwork,
+  'smart-billing': IconLedger,
+  'blockchain-voting': IconChain,
+  newsexplorer: IconFeed,
+};
 
 const projects = [
   {
@@ -149,75 +167,84 @@ export default function WorkSection({ onSelectProject }) {
 
       {/* 2-Column Structured Project List */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {filteredProjects.map((project, idx) => (
-          <article
-            key={project.id}
-            className="rounded-sm p-6 sm:p-7 surface-card flex flex-col justify-between transition-colors"
-            data-interactive="true"
-          >
-            <div>
-              <div className="flex items-center justify-between gap-4 mb-4">
-                <span className="px-2.5 py-1 rounded-sm text-[10px] font-semibold tracking-wider uppercase bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
-                  {project.badge}
-                </span>
-                <span className="text-xs font-mono text-[#ede9df]/75">
-                  0{idx + 1}
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-bold text-[#ede9df] mb-1">
-                {project.title}
-              </h3>
-              <p className="text-xs font-medium text-[#c9a227] mb-3 tracking-wide">
-                {project.subtitle}
-              </p>
-
-              <p className="text-xs sm:text-sm text-[#ede9df]/75 leading-relaxed mb-6">
-                {project.description}
-              </p>
-            </div>
-
-            <div>
-              <div className="flex flex-wrap gap-1.5 mb-6">
-                {project.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="px-2.5 py-1 rounded-sm text-[11px] font-mono text-[#ede9df]/85 bg-[#060c1d] border border-[#355cc2]/35"
-                  >
-                    {t}
+        {filteredProjects.map((project, idx) => {
+          const ProjectIcon = PROJECT_ICONS[project.id] || IconLayers;
+          return (
+            <TiltCard
+              key={project.id}
+              as="article"
+              className="group rounded-sm p-6 sm:p-7 flex flex-col justify-between"
+              data-interactive="true"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-4 mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="p-2 rounded-sm bg-[#060c1d] border border-[#c9a227]/35 text-[#c9a227] group-hover:border-[#c9a227]/80 transition-colors">
+                      <ProjectIcon className="w-4 h-4" />
+                    </span>
+                    <span className="px-2.5 py-1 rounded-sm text-[10px] font-semibold tracking-wider uppercase bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
+                      {project.badge}
+                    </span>
+                  </div>
+                  <span className="text-xs font-mono text-[#ede9df]/70 tabular-nums">
+                    0{idx + 1}
                   </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#c9a227]/15">
-                <div className="flex items-center gap-2.5">
-                  <button
-                    onClick={() => onSelectProject && onSelectProject(project, 'demo')}
-                    className="px-3.5 py-2 rounded-sm text-xs font-semibold bg-[#ede9df] text-[#060c1d] hover:bg-[#d9d2c4] transition-colors"
-                  >
-                    Interactive Demo
-                  </button>
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/30 transition-colors"
-                  >
-                    <span>Open Site</span>
-                    <IconExternal className="w-3.5 h-3.5 text-[#c9a227]" />
-                  </a>
                 </div>
 
-                <button
-                  onClick={() => onSelectProject && onSelectProject(project, 'specs')}
-                  className="text-xs font-semibold text-[#c9a227] hover:text-[#ede9df] underline underline-offset-4 transition-colors"
-                >
-                  Architecture Notes
-                </button>
+                <h3 className="text-2xl font-bold text-[#ede9df] mb-1 group-hover:text-[#c9a227] transition-colors">
+                  {project.title}
+                </h3>
+                <p className="text-xs font-medium text-[#c9a227] mb-3 tracking-wide">
+                  {project.subtitle}
+                </p>
+
+                <p className="text-xs sm:text-sm text-[#ede9df]/75 leading-relaxed mb-6">
+                  {project.description}
+                </p>
               </div>
-            </div>
-          </article>
-        ))}
+
+              <div>
+                <div className="flex flex-wrap gap-1.5 mb-6">
+                  {project.tech.map((t) => (
+                    <span
+                      key={t}
+                      className="px-2.5 py-1 rounded-sm text-[11px] font-mono text-[#ede9df]/85 bg-[#060c1d] border border-[#355cc2]/35 group-hover:border-[#355cc2]/65 transition-colors"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#c9a227]/15">
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      onClick={() => onSelectProject && onSelectProject(project, 'demo')}
+                      className="btn-vfx px-3.5 py-2 rounded-sm text-xs font-semibold bg-[#ede9df] text-[#060c1d] hover:bg-[#d9d2c4]"
+                    >
+                      Live Launch
+                    </button>
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-vfx flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/35"
+                    >
+                      <span>Open Site</span>
+                      <IconExternal className="w-3.5 h-3.5 text-[#c9a227]" />
+                    </a>
+                  </div>
+
+                  <button
+                    onClick={() => onSelectProject && onSelectProject(project, 'specs')}
+                    className="text-xs font-semibold text-[#c9a227] hover:text-[#ede9df] underline underline-offset-4 transition-colors"
+                  >
+                    Architecture Notes
+                  </button>
+                </div>
+              </div>
+            </TiltCard>
+          );
+        })}
       </div>
     </section>
   );

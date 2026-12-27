@@ -54,11 +54,11 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
-          <div className="flex items-center rounded-sm bg-[#ede9df] text-[#060c1d] border border-[#c9a227]/40">
+          <div className="flex items-center rounded-sm bg-[#ede9df] text-[#060c1d] border border-[#c9a227]/45">
             <button
               onClick={onOpenResume}
               data-interactive="true"
-              className="flex items-center gap-2 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold tracking-wider hover:bg-[#d9d2c4] rounded-l-sm transition-colors"
+              className="btn-vfx flex items-center gap-2 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold tracking-wider hover:bg-[#d9d2c4] rounded-l-sm"
             >
               <span>Resume</span>
               <IconArrowUpRight className="w-3.5 h-3.5 text-[#060c1d]" />
@@ -68,7 +68,7 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
               data-interactive="true"
               title="Download Resume PDF"
               aria-label="Download Resume PDF"
-              className="px-3 py-2.5 sm:py-3 hover:bg-[#d9d2c4] border-l border-[#060c1d]/15 rounded-r-sm transition-colors"
+              className="btn-vfx px-3 py-2.5 sm:py-3 hover:bg-[#d9d2c4] border-l border-[#060c1d]/15 rounded-r-sm"
             >
               <IconDownload className="w-3.5 h-3.5 text-[#060c1d]" />
             </button>
@@ -77,7 +77,7 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
           <button
             onClick={onOpenContact}
             data-interactive="true"
-            className="px-5 sm:px-6 py-2.5 sm:py-3 rounded-sm bg-[#09132e] hover:bg-[#0d1c45] text-[#ede9df] text-xs sm:text-sm font-semibold tracking-wider border border-[#c9a227]/45 transition-colors"
+            className="btn-vfx px-5 sm:px-6 py-2.5 sm:py-3 rounded-sm bg-[#09132e] hover:bg-[#0d1c45] text-[#ede9df] text-xs sm:text-sm font-semibold tracking-wider border border-[#c9a227]/50"
           >
             Let's Talk
           </button>
@@ -86,7 +86,7 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
             <button
               onClick={onInstallApp}
               data-interactive="true"
-              className="flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-sm bg-[#12275e] hover:bg-[#18347a] text-[#c9a227] text-xs font-semibold tracking-wider border border-[#c9a227]/40 transition-colors"
+              className="btn-vfx flex items-center gap-1.5 px-4 py-2.5 sm:py-3 rounded-sm bg-[#12275e] hover:bg-[#18347a] text-[#c9a227] text-xs font-semibold tracking-wider border border-[#c9a227]/45"
             >
               <IconDownload className="w-3.5 h-3.5 text-[#c9a227]" />
               <span>Install App</span>

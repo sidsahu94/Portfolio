@@ -1,4 +1,5 @@
 import React from 'react';
+import TiltCard from './TiltCard';
 
 const skillCategories = [
   {
@@ -65,7 +66,7 @@ export default function AboutSection() {
       {/* Symmetrical Two-Column Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <div className="flex flex-col gap-6">
-          <div className="surface-card rounded-sm p-6 sm:p-7" data-interactive="true">
+          <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={3}>
             <h3 className="text-xl font-bold text-[#ede9df] mb-3">About Me</h3>
             <p className="text-xs sm:text-sm text-[#ede9df]/80 leading-relaxed mb-4">
               I am a Full Stack Developer focused on building reliable, maintainable software systems. From low-latency WebRTC pipelines and ACID-compliant MongoDB ledgers to responsive mobile-ready interfaces, I prioritize correctness, speed, and clean architecture.
@@ -78,9 +79,9 @@ export default function AboutSection() {
                 <span className="font-semibold text-[#c9a227]">Location:</span> Mumbai, Maharashtra, India
               </div>
             </div>
-          </div>
+          </TiltCard>
 
-          <div className="surface-card rounded-sm p-6 sm:p-7" data-interactive="true">
+          <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={3}>
             <h3 className="text-xl font-bold text-[#ede9df] mb-5">Education and Certifications</h3>
             <div className="space-y-5">
               {timeline.map((item, idx) => (
@@ -97,10 +98,10 @@ export default function AboutSection() {
                 </div>
               ))}
             </div>
-          </div>
+          </TiltCard>
         </div>
 
-        <div className="surface-card rounded-sm p-6 sm:p-7" data-interactive="true">
+        <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={3}>
           <div className="flex items-center justify-between gap-2 mb-6 border-b border-[#c9a227]/15 pb-3">
             <h3 className="text-xl font-bold text-[#ede9df]">Technical Stack</h3>
             <span className="text-[11px] font-mono text-[#c9a227]">Core Competencies</span>
@@ -124,7 +125,7 @@ export default function AboutSection() {
               </div>
             ))}
           </div>
-        </div>
+        </TiltCard>
       </div>
     </section>
   );

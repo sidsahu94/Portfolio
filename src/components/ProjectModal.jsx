@@ -83,7 +83,7 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
                     href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#c9a227] text-[#060c1d] hover:bg-[#d9b648] transition-colors"
+                    className="btn-vfx inline-flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#c9a227] text-[#060c1d] hover:bg-[#d9b648]"
                   >
                     <span>Open Live Site</span>
                     <IconExternal className="w-3.5 h-3.5" />
@@ -162,7 +162,7 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#ede9df] text-[#060c1d] hover:bg-[#d9d2c4] transition-colors"
+              className="btn-vfx flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#ede9df] text-[#060c1d] hover:bg-[#d9d2c4]"
             >
               <span>Launch Live Application</span>
               <IconExternal className="w-3.5 h-3.5" />
@@ -171,7 +171,7 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/35 transition-colors"
+              className="btn-vfx flex items-center gap-2 px-5 py-2.5 rounded-sm text-xs font-bold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/35"
             >
               <span>Inspect GitHub Profile</span>
             </a>

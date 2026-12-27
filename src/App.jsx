@@ -13,6 +13,7 @@ import LegalModal from './components/LegalModal';
 import CustomCursor from './components/CustomCursor';
 import PaintBrushesOverlay from './components/PaintBrushesOverlay';
 import PaintControlTray from './components/PaintControlTray';
+import AmbientVfxCanvas from './components/AmbientVfxCanvas';
 import { paintSound } from './utils/PaintSound';
 
 const SPEEDS = [1, 2, 0.5];
@@ -124,6 +125,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#c9a227] selection:text-[#060c1d]">
+      <AmbientVfxCanvas />
       <PaintBrushesOverlay
         paused={paintPaused}
         speed={paintSpeed}

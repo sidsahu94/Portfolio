@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import TiltCard from './TiltCard';
 
 export default function ContactSection({ onOpenLegal }) {
   const [copied, setCopied] = useState(false);
@@ -34,7 +35,7 @@ export default function ContactSection({ onOpenLegal }) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
         {/* Direct Contact Channels */}
-        <div className="flex flex-col justify-between surface-card rounded-sm p-6 sm:p-7" data-interactive="true">
+        <TiltCard as="div" className="flex flex-col justify-between rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={3}>
           <div>
             <h3 className="text-xl font-bold text-[#ede9df] mb-5">Direct Channels</h3>
 
@@ -102,7 +103,7 @@ export default function ContactSection({ onOpenLegal }) {
                 href="https://linkedin.com/in/sidhanta-sahu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/30 text-xs font-semibold text-[#ede9df] transition-colors"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df]"
               >
                 LinkedIn
               </a>
@@ -110,16 +111,16 @@ export default function ContactSection({ onOpenLegal }) {
                 href="https://github.com/sidsahu94"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/30 text-xs font-semibold text-[#ede9df] transition-colors"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df]"
               >
                 GitHub
               </a>
             </div>
           </div>
-        </div>
+        </TiltCard>
 
         {/* Contact Form */}
-        <div className="surface-card rounded-sm p-6 sm:p-7" data-interactive="true">
+        <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
           <h3 className="text-xl font-bold text-[#ede9df] mb-2">Send Direct Inquiry</h3>
           <p className="text-xs text-[#ede9df]/65 mb-6">
             Hiring for an engineering role or project? Send a short note below.
@@ -181,13 +182,13 @@ export default function ContactSection({ onOpenLegal }) {
 
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] font-semibold text-xs uppercase tracking-wider transition-colors"
+                className="btn-vfx w-full py-3.5 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] font-semibold text-xs uppercase tracking-wider"
               >
                 Send Message
               </button>
             </form>
           )}
-        </div>
+        </TiltCard>
       </div>
 
       {/* Footer with Privacy Policy & Terms of Service */}

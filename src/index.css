@@ -37,21 +37,136 @@ body {
 /* Crisp architectural surfaces (no liquid glass, no drop shadows) */
 .surface-nav {
   background-color: #09132e;
-  border: 1px solid rgba(201, 162, 39, 0.3);
+  border: 1px solid rgba(201, 162, 39, 0.34);
+  transition: border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.surface-nav:hover {
+  border-color: rgba(201, 162, 39, 0.62);
 }
 
 .surface-card {
+  position: relative;
   background-color: #09132e;
   border: 1px solid rgba(201, 162, 39, 0.22);
+  transform-style: preserve-3d;
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+/* Brushed metallic sheen following cursor inside TiltCard */
+.surface-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(201, 162, 39, 0.12),
+    rgba(53, 92, 194, 0.05) 38%,
+    transparent 70%
+  );
+  z-index: 0;
 }
 
 .surface-card:hover {
-  border-color: rgba(201, 162, 39, 0.55);
+  border-color: rgba(201, 162, 39, 0.58);
+  background-color: #0b1635;
+}
+
+.surface-card:hover::before {
+  opacity: 1;
+}
+
+.surface-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Architectural gold corner ticks on cards */
+.card-reticle {
+  position: relative;
+}
+.card-reticle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  border-top: 1.5px solid rgba(201, 162, 39, 0.45);
+  border-right: 1.5px solid rgba(201, 162, 39, 0.45);
+  pointer-events: none;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card-reticle:hover::after {
+  width: 22px;
+  height: 22px;
+  border-color: rgba(201, 162, 39, 0.95);
+}
+
+/* Tactile VFX buttons with diagonal gold foil sweep */
+.btn-vfx {
+  position: relative;
+  overflow: hidden;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-vfx::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 243, 196, 0.28) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-vfx:hover::after {
+  transform: translateX(240%) skewX(-18deg);
+}
+.btn-vfx:active {
+  transform: scale(0.97);
+}
+
+/* Icon stroke polish on hover */
+.icon-vfx {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.group:hover .icon-vfx,
+button:hover > .icon-vfx,
+a:hover > .icon-vfx {
+  transform: translate3d(1px, -1px, 0);
 }
 
 .surface-elevated {
   background-color: #0d1c45;
-  border: 1px solid rgba(53, 92, 194, 0.35);
+  border: 1px solid rgba(53, 92, 194, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-vfx::after,
+  .surface-card::before {
+    display: none;
+  }
+  .btn-vfx,
+  .surface-card,
+  .icon-vfx,
+  .card-reticle::after {
+    transition: none;
+  }
 }
 
 /* Hide default cursor on fine pointer devices */
