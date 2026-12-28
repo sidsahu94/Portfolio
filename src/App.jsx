@@ -153,8 +153,8 @@ export default function App() {
           />
         </div>
 
-        {/* Lower Portfolio Sections (Solid Royal Blue & #0c0c0c Separation) */}
-        <div className="relative z-20 bg-[#060c1d] border-t border-[#c9a227]/20">
+        {/* Lower Portfolio Sections (Rich Atmospheric Sapphire & Gold Backdrop) */}
+        <div className="relative z-20 section-backdrop border-t border-white/10">
           <WorkSection
             onSelectProject={(project, tab = 'specs') =>
               setSelectedProjectState({ project, tab })
