@@ -2,72 +2,80 @@ import React, { useState } from 'react';
 import TiltCard from './TiltCard';
 
 export default function ContactSection({ onOpenLegal }) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'error'
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText('sidhantas786@gmail.com');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('sidhantas786@gmail.com');
+      setCopyStatus('copied');
+    } catch {
+      setCopyStatus('error');
+    }
+    setTimeout(() => setCopyStatus('idle'), 2500);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitted(true);
-    setTimeout(() => setSubmitted(false), 4500);
     setFormData({ name: '', email: '', message: '' });
+    setTimeout(() => setSubmitted(false), 5000);
   };
+
+  const copyLabel =
+    copyStatus === 'copied' ? 'Copied' : copyStatus === 'error' ? 'Select email' : 'Copy';
 
   return (
     <section id="contact" className="relative py-24 px-5 sm:px-10 md:px-16 max-w-6xl mx-auto z-20">
-      <div className="flex flex-col items-start mb-12 border-b border-white/10 pb-8">
-        <span className="px-3 py-1 rounded-full text-[11px] font-semibold tracking-[0.2em] uppercase text-emerald-200 bg-emerald-500/15 border border-emerald-400/35 mb-4">
+      <div className="flex flex-col items-start mb-12 border-b border-[#c9a227]/20 pb-8">
+        <span className="text-xs font-semibold tracking-[0.28em] uppercase text-[#c9a227] mb-2">
           Get in Touch
         </span>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#f5f1e8] mb-3">
-          Let&apos;s Build Something <span className="text-gold-gradient font-serif">Reliable</span>
+        <h2 className="text-[clamp(1.75rem,4.5vw,3rem)] font-bold tracking-tight text-[#ede9df] mb-3 leading-[1.12]">
+          Let&apos;s Build Something <span className="text-[#c9a227] font-serif">Reliable</span>
         </h2>
-        <p className="max-w-xl text-[#f5f1e8]/75 text-xs sm:text-sm leading-relaxed">
+        <p className="max-w-xl text-[#ede9df]/75 text-xs sm:text-sm leading-relaxed">
           Open to full-time software engineering roles, full-stack projects, and technical collaborations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
-        {/* Direct Contact Channels */}
-        <TiltCard as="div" className="flex flex-col justify-between rounded-2xl p-6 sm:p-7" data-interactive="true" maxTilt={3}>
+        {/* Direct Contact Channels — flat hairline rows (no nested cards-inside-cards) */}
+        <TiltCard as="div" className="flex flex-col justify-between rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
           <div>
-            <h3 className="text-xl font-bold text-[#f5f1e8] mb-5">Direct Channels</h3>
+            <h3 className="text-xl font-bold text-[#ede9df] mb-5">Direct Channels</h3>
 
-            <div className="space-y-3">
+            <div className="divide-y divide-[#355cc2]/25 border-t border-b border-[#355cc2]/25">
               <button
                 type="button"
                 onClick={copyEmail}
-                className="w-full text-left flex items-center justify-between p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-[#f6d87d]/50 hover:bg-white/[0.08] transition-all"
+                className="w-full text-left flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
                 title="Copy email address"
+                aria-label="Copy email address sidhantas786@gmail.com"
               >
                 <div>
-                  <div className="text-[11px] text-[#f6d87d] uppercase tracking-wider font-semibold">Email</div>
-                  <div className="text-xs sm:text-sm font-semibold text-[#f5f1e8]">
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Email</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df] break-all">
                     sidhantas786@gmail.com
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-[#f6d87d] px-3 py-1 rounded-full bg-[#e2b94e]/15 border border-[#e2b94e]/35">
-                  {copied ? 'Copied' : 'Copy'}
+                <span className="text-[11px] font-mono text-[#c9a227] shrink-0 ml-3">
+                  {copyLabel}
                 </span>
               </button>
 
               <a
                 href="tel:+917738681754"
-                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sky-400/50 hover:bg-white/[0.08] transition-all"
+                className="flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 <div>
-                  <div className="text-[11px] text-sky-300 uppercase tracking-wider font-semibold">Phone</div>
-                  <div className="text-xs sm:text-sm font-semibold text-[#f5f1e8]">
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Phone</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df] tabular-nums">
                     +91 7738681754
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-sky-200 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/35">
+                <span className="text-[11px] font-mono text-[#ede9df]/70 shrink-0 ml-3">
                   Call
                 </span>
               </a>
@@ -75,37 +83,37 @@ export default function ContactSection({ onOpenLegal }) {
               <a
                 href="https://wa.me/917738681754"
                 target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between p-4 rounded-xl bg-white/[0.04] border border-white/10 hover:border-emerald-400/50 hover:bg-white/[0.08] transition-all"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 <div>
-                  <div className="text-[11px] text-emerald-300 uppercase tracking-wider font-semibold">WhatsApp</div>
-                  <div className="text-xs sm:text-sm font-semibold text-[#f5f1e8]">
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">WhatsApp</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df]">
                     Direct Message
                   </div>
                 </div>
-                <span className="text-[11px] font-semibold text-emerald-200 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35">
+                <span className="text-[11px] font-mono text-[#ede9df]/70 shrink-0 ml-3">
                   Message
                 </span>
               </a>
 
-              <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10">
-                <div className="text-[11px] text-indigo-300 uppercase tracking-wider font-semibold">Location</div>
-                <div className="text-xs sm:text-sm font-semibold text-[#f5f1e8]">
+              <div className="py-4 px-1 -mx-1">
+                <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Location</div>
+                <div className="text-xs sm:text-sm font-semibold text-[#ede9df]">
                   Mumbai, Maharashtra, India
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="pt-6 border-t border-white/10 mt-6">
-            <div className="text-xs text-[#f5f1e8]/70 mb-3">Profiles</div>
+          <div className="pt-6 mt-6">
+            <div className="text-xs text-[#ede9df]/70 mb-3">Profiles</div>
             <div className="flex gap-3">
               <a
                 href="https://linkedin.com/in/sidhanta-sahu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-vfx flex-1 text-center py-2.5 rounded-full bg-[#2d5bd1]/25 hover:bg-[#2d5bd1]/45 border border-[#5b87f5]/40 text-xs font-semibold text-[#dbe6ff]"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 LinkedIn
               </a>
@@ -113,7 +121,7 @@ export default function ContactSection({ onOpenLegal }) {
                 href="https://github.com/sidsahu94"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-vfx flex-1 text-center py-2.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] border border-white/20 text-xs font-semibold text-[#f5f1e8]"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 GitHub
               </a>
@@ -121,54 +129,67 @@ export default function ContactSection({ onOpenLegal }) {
           </div>
         </TiltCard>
 
-        {/* Contact Form */}
-        <TiltCard as="div" className="rounded-2xl p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
-          <h3 className="text-xl font-bold text-[#f5f1e8] mb-2">Send Direct Inquiry</h3>
-          <p className="text-xs text-[#f5f1e8]/65 mb-6">
+        {/* Contact Form — iOS-safe 16px mobile inputs + scroll-mt-24 for keyboard visibility */}
+        <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2}>
+          <h3 className="text-xl font-bold text-[#ede9df] mb-2">Send Direct Inquiry</h3>
+          <p className="text-xs text-[#ede9df]/70 mb-6">
             Hiring for an engineering role or project? Send a short note below.
           </p>
 
           {submitted ? (
-            <div className="p-8 rounded-xl bg-emerald-500/10 border border-emerald-400/35 text-center space-y-2">
-              <div className="text-lg font-bold text-emerald-300">Message Received</div>
-              <p className="text-xs text-[#f5f1e8]/80 max-w-sm mx-auto">
+            <div
+              className="py-10 px-4 border-t border-b border-[#c9a227]/40 text-left space-y-2"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="text-lg font-bold text-[#c9a227]">Message Received</div>
+              <p className="text-xs sm:text-sm text-[#ede9df]/80 max-w-sm">
                 Thank you for reaching out. Your inquiry has been noted and I will respond promptly.
               </p>
+              <button
+                type="button"
+                onClick={() => setSubmitted(false)}
+                className="mt-3 text-xs font-semibold text-[#c9a227] underline underline-offset-4 hover:text-[#ede9df]"
+              >
+                Send another message
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="contact-name" className="block text-[11px] font-semibold text-[#f5f1e8]/80 mb-1.5 uppercase tracking-wider">
+                <label htmlFor="contact-name" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
                   Your Name
                 </label>
                 <input
                   id="contact-name"
                   type="text"
                   required
+                  autoComplete="name"
                   placeholder="Alex Morgan"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/15 text-[#f5f1e8] placeholder-[#f5f1e8]/35 text-xs sm:text-sm focus:outline-none focus:border-[#f6d87d] focus:ring-2 focus:ring-[#f6d87d]/25 transition-all"
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-[11px] font-semibold text-[#f5f1e8]/80 mb-1.5 uppercase tracking-wider">
+                <label htmlFor="contact-email" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
                   Your Email
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   required
+                  autoComplete="email"
                   placeholder="alex@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/15 text-[#f5f1e8] placeholder-[#f5f1e8]/35 text-xs sm:text-sm focus:outline-none focus:border-[#f6d87d] focus:ring-2 focus:ring-[#f6d87d]/25 transition-all"
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors"
                 />
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-[11px] font-semibold text-[#f5f1e8]/80 mb-1.5 uppercase tracking-wider">
+                <label htmlFor="contact-message" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
                   Role or Project Details
                 </label>
                 <textarea
@@ -178,13 +199,13 @@ export default function ContactSection({ onOpenLegal }) {
                   placeholder="Share details about the role, team, or technical challenge..."
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/15 text-[#f5f1e8] placeholder-[#f5f1e8]/35 text-xs sm:text-sm focus:outline-none focus:border-[#f6d87d] focus:ring-2 focus:ring-[#f6d87d]/25 transition-all resize-none"
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="btn-vfx btn-gold w-full py-3.5 rounded-full font-bold text-xs uppercase tracking-wider"
+                className="btn-vfx w-full py-3.5 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] font-semibold text-xs uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ede9df]"
               >
                 Send Message
               </button>
@@ -194,7 +215,7 @@ export default function ContactSection({ onOpenLegal }) {
       </div>
 
       {/* Footer with Privacy Policy & Terms of Service */}
-      <footer className="mt-20 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#f5f1e8]/75 gap-4">
+      <footer className="mt-20 pt-8 border-t border-[#c9a227]/20 flex flex-col sm:flex-row items-center justify-between text-xs text-[#ede9df]/75 gap-4">
         <div>
           Copyright {new Date().getFullYear()} Sidhanta Manoj Sahu. All rights reserved.
         </div>
@@ -202,14 +223,14 @@ export default function ContactSection({ onOpenLegal }) {
           <button
             type="button"
             onClick={() => onOpenLegal && onOpenLegal('privacy')}
-            className="text-[#f6d87d] hover:underline"
+            className="text-[#c9a227] hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
           >
             Privacy Policy
           </button>
           <button
             type="button"
             onClick={() => onOpenLegal && onOpenLegal('terms')}
-            className="text-[#f6d87d] hover:underline"
+            className="text-[#c9a227] hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
           >
             Terms of Service
           </button>

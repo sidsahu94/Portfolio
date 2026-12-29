@@ -31,6 +31,24 @@ export default function App() {
   const [paintSoundOn, setPaintSoundOn] = useState(false);
   const [paintReplayKey, setPaintReplayKey] = useState(0);
   const [paintProgress, setPaintProgress] = useState([0, 0]);
+  const [isInputFocused, setIsInputFocused] = useState(false);
+
+  // Yield fixed floating PaintControlTray when a mobile/desktop input is focused (Mistake 09)
+  useEffect(() => {
+    const onFocusIn = (e) => {
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        setIsInputFocused(true);
+      }
+    };
+    const onFocusOut = () => setIsInputFocused(false);
+    window.addEventListener('focusin', onFocusIn);
+    window.addEventListener('focusout', onFocusOut);
+    return () => {
+      window.removeEventListener('focusin', onFocusIn);
+      window.removeEventListener('focusout', onFocusOut);
+    };
+  }, []);
 
   const handleTogglePause = useCallback(() => setPaintPaused((p) => !p), []);
   const handleCycleSpeed = useCallback(() => {
@@ -171,6 +189,7 @@ export default function App() {
         paused={paintPaused}
         speed={paintSpeed}
         soundOn={paintSoundOn}
+        hidden={isInputFocused}
         onTogglePause={handleTogglePause}
         onCycleSpeed={handleCycleSpeed}
         onToggleSound={handleToggleSound}

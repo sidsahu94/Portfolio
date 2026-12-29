@@ -529,9 +529,15 @@ export default function PaintBrushesOverlay({
       portraitPaints.push(t);
     }
 
-    const dismissCover = () => {
+    const dismissCover = (instant = false) => {
       if (heroCoverDone) return;
       heroCoverDone = true;
+      if (instant) {
+        heroCoverFaded = true;
+        coverCanvas.style.opacity = '0';
+        coverCanvas.style.display = 'none';
+        return;
+      }
       coverCanvas.style.transition = 'opacity 0.35s ease-out';
       coverCanvas.style.opacity = '0';
       setTimeout(() => {
@@ -803,8 +809,8 @@ export default function PaintBrushesOverlay({
       const atEnd = top + vh >= document.documentElement.scrollHeight - 10;
 
       // Never let the hero cover canvas obscure scrolled-down sections
-      if (top > vh * 0.2 && !heroCoverDone) {
-        dismissCover();
+      if (top > vh * 0.15 && !heroCoverDone) {
+        dismissCover(true);
       }
 
       // Dispatch ready tasks that are inside the viewport (or already scrolled past!)

@@ -1,14 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { IconArrowUpRight, IconDownload } from './Icons';
 
-const HERO_TAGS = [
-  { label: 'Java', cls: 'bg-amber-500/15 text-amber-200 border-amber-400/35' },
-  { label: 'React.js', cls: 'bg-sky-500/15 text-sky-200 border-sky-400/35' },
-  { label: 'Node.js', cls: 'bg-emerald-500/15 text-emerald-200 border-emerald-400/35' },
-  { label: 'Docker', cls: 'bg-blue-500/15 text-blue-200 border-blue-400/35' },
-  { label: 'Redis', cls: 'bg-rose-500/15 text-rose-200 border-rose-400/35' },
-  { label: 'WebRTC', cls: 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35' },
-];
+const HERO_TAGS = ['Java', 'React.js', 'Node.js', 'Docker', 'Redis', 'WebRTC'];
 
 export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInstallable }) {
   const [isMobileDevice, setIsMobileDevice] = useState(false);
@@ -54,7 +47,7 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
           </span>
         </div>
 
-        <h1 className="font-cursive text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-wide text-gold-gradient leading-[1.08] drop-shadow-[0_6px_24px_rgba(226,185,78,0.28)]">
+        <h1 className="font-cursive font-bold tracking-wide text-gold-gradient leading-[1.06] text-[clamp(2.65rem,9vw,5.75rem)]">
           Sidhanta Sahu
         </h1>
 
@@ -105,13 +98,13 @@ export default function Hero({ onOpenResume, onOpenContact, onInstallApp, isInst
         </div>
 
         {/* Core Tech Stack Tags */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 max-w-md">
-          {HERO_TAGS.map((tech) => (
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-1 max-w-md">
+          {HERO_TAGS.map((label) => (
             <span
-              key={tech.label}
-              className={`px-3 py-1 rounded-full text-[11px] font-medium tracking-wide backdrop-blur-md border ${tech.cls}`}
+              key={label}
+              className="px-2.5 sm:px-3 py-1 rounded-sm text-[11px] font-mono tracking-wide text-[#ede9df]/85 bg-[#060c1d]/85 border border-[#355cc2]/35"
             >
-              {tech.label}
+              {label}
             </span>
           ))}
         </div>

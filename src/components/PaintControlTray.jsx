@@ -5,6 +5,7 @@ export default function PaintControlTray({
   paused,
   speed,
   soundOn,
+  hidden = false,
   onTogglePause,
   onCycleSpeed,
   onToggleSound,
@@ -14,9 +15,12 @@ export default function PaintControlTray({
   const [done, total] = progress;
   const speedLabel = speed === 0.5 ? '½×' : `${speed}×`;
 
+  if (hidden) return null;
+
   return (
     <div
-      className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-40 flex items-center gap-0.5 surface-nav text-[#f5f1e8] rounded-full px-1.5 py-1 text-xs font-medium select-none"
+      className="fixed right-3 sm:right-5 z-40 flex items-center gap-0.5 surface-nav text-[#f5f1e8] rounded-full px-1.5 py-1 text-xs font-medium select-none"
+      style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
       role="toolbar"
       aria-label="Painting controls"
       data-interactive="true"
