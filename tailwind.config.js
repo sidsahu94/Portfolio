@@ -7,51 +7,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        bgDark: '#0c0c0c',
-        ivory: '#ede9df',
         canvas: {
-          50: '#F7F3EC',
-          100: '#EAE3D8',
+          50: '#F3F0E8',
+          100: '#EAE5DA',
         },
-        charcoal: {
-          950: '#20201E',
-          700: '#55524D',
-        },
-        oxide: {
-          600: '#B84E35',
-        },
-        cobalt: {
-          600: '#315D9B',
-        },
-        ochre: {
-          500: '#C58B36',
-        },
-        moss: {
-          600: '#65765B',
-        },
-        rose: {
-          400: '#D68B83',
-        },
+        ink: '#171817',
+        stone: '#DAD5CA',
+        cobalt: '#315C9B',
+        vermilion: '#D65A3B',
+        brass: '#C6A64B',
         paper: '#FFFEFB',
-        royal: {
-          950: '#060c1d',
-          900: '#09132e',
-          800: '#0d1c45',
-          700: '#163173',
-          600: '#1e4299',
-          500: '#355cc2',
-        },
-        gold: {
-          DEFAULT: '#c9a227',
-          muted: '#a6841c',
-          bright: '#e6c252',
-          subtle: '#7a6116',
-        },
       },
       fontFamily: {
         display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['"Space Grotesk"', 'system-ui', '-apple-system', 'sans-serif'],
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
         cursive: ['"Dancing Script"', 'cursive'],
       },
     },

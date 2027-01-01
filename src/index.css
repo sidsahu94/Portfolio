@@ -3,23 +3,16 @@
 @tailwind utilities;
 
 :root {
-  /* Dark Studio Hero (matches real 360° portrait lighting) */
-  --hero-bg: #0c0c0c;
-  --gold-accent: #c9a227;
-  --gold-bright: #e6c252;
-  --ivory-text: #ede9df;
-
-  /* Pigment / Archive / Signal Gallery Exhibition (DESIGN.md) */
-  --canvas-50: #F7F3EC;
-  --canvas-100: #EAE3D8;
-  --charcoal-950: #20201E;
-  --charcoal-700: #55524D;
-  --oxide-600: #B84E35;
-  --cobalt-600: #315D9B;
-  --ochre-500: #C58B36;
-  --moss-600: #65765B;
-  --rose-400: #D68B83;
+  /* Atelier / Digital Architect palette */
+  --canvas: #F3F0E8;
+  --canvas-alt: #EAE5DA;
   --paper: #FFFEFB;
+  --ink: #171817;
+  --ink-muted: #52504A;
+  --cobalt: #315C9B;
+  --vermilion: #D65A3B;
+  --brass: #C6A64B;
+  --stone: #DAD5CA;
 }
 
 html,
@@ -30,9 +23,9 @@ body {
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--hero-bg);
-  color: var(--ivory-text);
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -42,72 +35,35 @@ body {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #20201E;
+  background: var(--canvas-alt);
 }
 ::-webkit-scrollbar-thumb {
-  background: #B84E35;
+  background: var(--cobalt);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C58B36;
+  background: var(--vermilion);
 }
 
-/* Floating editorial nav pill */
+/* Light editorial navigation bar */
 .surface-nav {
-  background: rgba(12, 12, 14, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(237, 233, 223, 0.16);
-  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.surface-nav:hover {
-  border-color: rgba(201, 162, 39, 0.5);
+  background: rgba(243, 240, 232, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--stone);
 }
 
-/* Gallery document surface (warm white paper on #F7F3EC canvas) */
+/* Gallery document surface */
 .exhibit-surface {
   position: relative;
   background-color: var(--paper);
-  border: 1px solid rgba(32, 32, 30, 0.14);
-  transform-style: preserve-3d;
-  transition: border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  border: 1px solid var(--stone);
+  border-radius: 2px;
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .exhibit-surface:hover {
-  border-color: rgba(32, 32, 30, 0.38);
-  box-shadow: 0 18px 40px -24px rgba(32, 32, 30, 0.28);
-}
-
-/* Dark studio card compatibility (modals / hero) */
-.surface-card {
-  position: relative;
-  background-color: #141416;
-  border: 1px solid rgba(237, 233, 223, 0.14);
-  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.surface-card:hover {
-  border-color: rgba(201, 162, 39, 0.5);
-}
-
-/* Gold signature text for dark hero */
-.text-gold-gradient {
-  background: linear-gradient(125deg, #fff1c2 0%, #e6c252 45%, #c9a227 85%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Primary gold button for dark hero */
-.btn-gold {
-  background: #c9a227;
-  color: #0c0c0c;
-  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.btn-gold:hover {
-  background: #e6c252;
-}
-.btn-gold:active {
-  transform: scale(0.97);
+  border-color: rgba(23, 24, 23, 0.42);
+  box-shadow: 0 18px 36px -26px rgba(23, 24, 23, 0.28);
 }
 
 /* Subtle diagonal sheen button */
@@ -128,7 +84,7 @@ body {
   background: linear-gradient(
     115deg,
     transparent 0%,
-    rgba(255, 251, 240, 0.24) 50%,
+    rgba(255, 251, 240, 0.22) 50%,
     transparent 100%
   );
   transform: translateX(-160%) skewX(-18deg);
@@ -141,7 +97,7 @@ body {
   transform: scale(0.97);
 }
 
-/* Drawn editorial underline (DESIGN.md §5: 250-400ms stroke animation) */
+/* Drawn editorial underline */
 .link-draw {
   position: relative;
   display: inline-block;
@@ -156,7 +112,7 @@ body {
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .link-draw:hover::after,
 .link-draw:focus-visible::after {
@@ -176,8 +132,9 @@ a:hover > .icon-vfx {
 /* Paper modal shell */
 .modal-shell {
   background-color: var(--paper);
-  color: var(--charcoal-950);
-  border: 1px solid rgba(32, 32, 30, 0.2);
+  color: var(--ink);
+  border: 1px solid rgba(23, 24, 23, 0.22);
+  border-radius: 2px;
 }
 
 /* Paint-reveal mask driven by the 12 3D brushes */

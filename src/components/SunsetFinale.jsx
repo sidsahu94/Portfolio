@@ -264,11 +264,14 @@ export default function SunsetFinale({ onBackToTop }) {
   }, []);
 
   return (
-    <section
-      id="finale"
-      ref={sectionRef}
-      className="relative w-full min-h-[72svh] overflow-hidden bg-[#060c1d] border-t border-[#c9a227]/25 flex flex-col justify-between px-5 sm:px-10 md:px-16 py-20"
-    >
+    <div className="relative w-full">
+      {/* Smooth editorial transition band from warm canvas (#F3F0E8) into the painted finale */}
+      <div className="w-full h-14 bg-gradient-to-b from-[#F3F0E8] to-[#171817]" aria-hidden="true" />
+      <section
+        id="finale"
+        ref={sectionRef}
+        className="relative w-full min-h-[68svh] overflow-hidden bg-[#171817] flex flex-col justify-between px-5 sm:px-10 md:px-16 py-20"
+      >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -297,7 +300,7 @@ export default function SunsetFinale({ onBackToTop }) {
             href="https://github.com/sidsahu94"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2.5 rounded-sm bg-[#060c1d]/85 hover:bg-[#0d1c45] border border-[#c9a227]/45 text-xs font-semibold text-[#ede9df] transition-colors"
+            className="px-4 py-2.5 rounded-[2px] bg-[#171817]/85 hover:bg-[#315C9B] border border-[#F3F0E8]/35 text-xs font-semibold text-[#F3F0E8] transition-colors"
           >
             GitHub
           </a>
@@ -305,19 +308,20 @@ export default function SunsetFinale({ onBackToTop }) {
             href="https://linkedin.com/in/sidhanta-sahu"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2.5 rounded-sm bg-[#060c1d]/85 hover:bg-[#0d1c45] border border-[#c9a227]/45 text-xs font-semibold text-[#ede9df] transition-colors"
+            className="px-4 py-2.5 rounded-[2px] bg-[#171817]/85 hover:bg-[#315C9B] border border-[#F3F0E8]/35 text-xs font-semibold text-[#F3F0E8] transition-colors"
           >
             LinkedIn
           </a>
           <button
             type="button"
             onClick={onBackToTop}
-            className="px-4 py-2.5 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] text-xs font-semibold transition-colors"
+            className="px-4 py-2.5 rounded-[2px] bg-[#C6A64B] hover:bg-[#D65A3B] hover:text-[#F3F0E8] text-[#171817] text-xs font-semibold transition-colors"
           >
             Back to Top
           </button>
         </div>
       </div>
     </section>
+    </div>
   );
 }

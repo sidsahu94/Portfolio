@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import CharacterCanvas from './components/CharacterCanvas';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import WorkSection from './components/WorkSection';
@@ -189,25 +188,19 @@ export default function App() {
         isInstallable={isInstallable}
       />
 
-      {/* Fullscreen Hero Section */}
-      <main>
-        <div className="relative w-full h-screen overflow-hidden bg-[#0c0c0c]">
-          <CharacterCanvas />
-          <Hero
-            onOpenResume={() => setIsResumeOpen(true)}
-            onOpenContact={handleOpenContact}
-            onInstallApp={handleInstallApp}
-            isInstallable={isInstallable}
-          />
-        </div>
+      {/* Unified Atelier Editorial Flow */}
+      <main className="bg-[#F3F0E8] text-[#171817]">
+        <Hero
+          onOpenResume={() => setIsResumeOpen(true)}
+          onOpenContact={handleOpenContact}
+          onInstallApp={handleInstallApp}
+          isInstallable={isInstallable}
+        />
 
-        {/* Gallery Exhibition Sections (Pigment / Archive / Signal paper system) */}
-        <div className="relative z-20 bg-[#F7F3EC] text-[#20201E]">
-          <WorkSection onSelectProject={handleOpenProject} />
-          <AboutSection />
-          <ContactSection onOpenLegal={(type) => setLegalType(type)} />
-          <SunsetFinale onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
-        </div>
+        <WorkSection onSelectProject={handleOpenProject} />
+        <AboutSection />
+        <ContactSection onOpenLegal={(type) => setLegalType(type)} />
+        <SunsetFinale onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
       </main>
 
       <PaintControlTray
