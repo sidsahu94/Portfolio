@@ -36,7 +36,7 @@ export default function ProgressMarker() {
         className="h-full origin-left"
         style={{
           transform: `scaleX(${progress})`,
-          background: 'linear-gradient(90deg, #315C9B 0%, #D65A3B 55%, #C6A64B 100%)',
+          background: 'linear-gradient(90deg, #801B35 0%, #C9A34E 50%, #193B70 100%)',
         }}
       />
     </div>

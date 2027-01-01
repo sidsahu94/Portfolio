@@ -1,128 +1,117 @@
-import React from 'react';
-import TiltCard from './TiltCard';
-import TechnologyConstellation from './TechnologyConstellation';
-
-const timeline = [
-  {
-    period: '2022 - 2025',
-    title: 'B.Sc. (Information Technology)',
-    org: 'Vidya Vikas College of Science, Commerce and Arts, University of Mumbai',
-    badge: 'CGPA: 7.90',
-    desc: 'Graduated in Information Technology with hands-on projects in database systems, Android development, and full-stack web engineering.',
-  },
-  {
-    period: '2024',
-    title: 'Introduction to Artificial Intelligence',
-    org: 'Infosys Springboard',
-    badge: 'Certified',
-    desc: 'Completed foundational coursework covering artificial intelligence concepts, data pipelines, and applied machine learning workflows.',
-  },
-  {
-    period: 'June 2025',
-    title: 'Cyber and Technology Job Simulations',
-    org: 'Deloitte',
-    badge: 'Dual Simulation',
-    desc: 'Completed both Deloitte Cyber Job Simulation and Technology Job Simulation, analyzing security posture and enterprise architecture trade-offs.',
-  },
-];
-
-const approach = [
-  {
-    index: '01',
-    title: 'Architecture & Correctness',
-    text: 'Start from clear data boundaries, ACID-safe mutations, and explicit error states before polishing surfaces.',
-  },
-  {
-    index: '02',
-    title: 'Real-Time Discipline',
-    text: 'Scale sockets horizontally with Pub/Sub, keep UI rendering virtualized, and avoid blocking main-thread loops.',
-  },
-  {
-    index: '03',
-    title: 'Responsive Craft',
-    text: 'Design for both 375px phones and 1440px+ monitors with accessible contrast, reduced-motion safety, and fast loads.',
-  },
-];
+import React, { useState } from 'react';
+import { skillGroups } from '../data/training';
 
 export default function AboutSection() {
+  const [activeSkillGroup, setActiveSkillGroup] = useState(skillGroups[0].id);
+
   return (
-    <section id="about" className="relative py-24 px-5 sm:px-10 md:px-16 max-w-6xl mx-auto z-20">
-      <div className="flex flex-col items-start mb-12 border-b border-[#c9a227]/20 pb-8">
-        <span className="text-xs font-semibold tracking-[0.28em] uppercase text-[#c9a227] mb-2">
-          Profile, Timeline & Stack
-        </span>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#ede9df] mb-3">
-          Architecting Robust <span className="text-emerald-gold font-serif">Solutions</span>
-        </h2>
-        <p className="max-w-2xl text-[#ede9df]/70 text-xs sm:text-sm leading-relaxed">
-          B.Sc. Information Technology graduate from the University of Mumbai with hands-on experience across Java, MERN, Android development, and relational/NoSQL databases.
-        </p>
-      </div>
-
-      {/* Asymmetric Editorial Layout: Story + Timeline (5 cols) | Interactive Constellation (7 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-5 flex flex-col gap-6">
-          <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
-            <h3 className="text-xl font-bold text-[#ede9df] mb-3">About Me</h3>
-            <p className="text-xs sm:text-sm text-[#ede9df]/80 leading-relaxed mb-4">
-              I am a Full Stack Developer focused on building reliable, maintainable software systems. From low-latency WebRTC pipelines and ACID-compliant MongoDB ledgers to responsive mobile-ready interfaces, I prioritize correctness, speed, and clean architecture.
-            </p>
-            <div className="pt-3 border-t border-[#c9a227]/15 text-xs text-[#ede9df]/70 space-y-1.5">
-              <div>
-                <span className="font-semibold text-[#c9a227]">Languages:</span> English, Hindi, Marathi, Odia
-              </div>
-              <div>
-                <span className="font-semibold text-[#c9a227]">Location:</span> Mumbai, Maharashtra, India
-              </div>
+    <section
+      id="about"
+      className="relative py-24 px-5 sm:px-10 md:px-16 bg-[#101E3B] text-[#F5F0E8] border-t border-[#C9A34E]/25 z-20"
+    >
+      <div className="max-w-6xl mx-auto">
+        {/* About Editorial Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-20 border-b border-[#C9A34E]/20 items-start">
+          <div className="lg:col-span-5">
+            <div className="flex items-center gap-3 mb-3">
+              <span className="w-8 h-[2px] bg-[#C9A34E]" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E3C982]">
+                About · Engineering Philosophy
+              </span>
             </div>
-          </TiltCard>
+            <h2 className="font-display text-[clamp(2rem,4.5vw,3.5rem)] font-bold tracking-tight leading-[1.08] text-[#FFFCF7]">
+              Software Built With <em className="italic font-semibold text-gold-accent">Discipline</em>
+            </h2>
+          </div>
 
-          <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
-            <h3 className="text-xl font-bold text-[#ede9df] mb-5">Education & Certifications</h3>
-            <div className="relative pl-5 border-l border-[#c9a227]/35 space-y-6">
-              {timeline.map((item, idx) => (
-                <div key={idx} className="relative">
-                  <span
-                    className="absolute -left-[25px] top-1 w-2.5 h-2.5 rounded-full bg-[#c9a227] border-2 border-[#060c1d]"
-                    aria-hidden="true"
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
-                    <span className="text-[11px] font-mono text-[#c9a227]">{item.period}</span>
-                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-sm bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
-                      {item.badge}
+          <div className="lg:col-span-7 space-y-5 text-[15px] sm:text-[17px] leading-relaxed text-[#F5F0E8]/82">
+            <p>
+              I am <strong className="text-[#FFFCF7] font-semibold">Sidhanta Manoj Sahu</strong>, a Java Full Stack Developer based in Mumbai and a B.Sc. Information Technology graduate from the University of Mumbai. I focus on building reliable, maintainable software systems spanning backend APIs, relational and NoSQL databases, real-time web communication, and Android applications.
+            </p>
+            <p>
+              Whether structuring JDBC database operations in Java, synchronizing horizontal Socket.io clusters through Redis Pub/Sub, or designing responsive React interfaces, I start from correctness, clear data boundaries, and readable architecture before layering visual craft.
+            </p>
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-5 pt-5 border-t border-[#F5F0E8]/15 text-xs font-mono">
+              <div>
+                <dt className="text-[#E3C982] uppercase tracking-wider mb-1">Primary Focus</dt>
+                <dd className="text-[#FFFCF7] font-sans text-sm font-medium">Java Full Stack</dd>
+              </div>
+              <div>
+                <dt className="text-[#E3C982] uppercase tracking-wider mb-1">Languages</dt>
+                <dd className="text-[#FFFCF7] font-sans text-sm font-medium">English, Hindi, Marathi, Odia</dd>
+              </div>
+              <div>
+                <dt className="text-[#E3C982] uppercase tracking-wider mb-1">Base</dt>
+                <dd className="text-[#FFFCF7] font-sans text-sm font-medium">Mumbai, India</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        {/* Skills Landscape (#skills) — structured by real capability, zero arbitrary percentages */}
+        <div id="skills" className="pt-20 scroll-mt-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <div className="flex items-center gap-3 mb-3">
+                <span className="w-8 h-[2px] bg-[#801B35]" aria-hidden="true" />
+                <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#E3C982]">
+                  Technical Landscape
+                </span>
+              </div>
+              <h2 className="font-display text-[clamp(1.9rem,4vw,3.1rem)] font-bold tracking-tight text-[#FFFCF7]">
+                Verified <em className="italic font-semibold text-[#E3C982]">Capabilities</em>
+              </h2>
+            </div>
+            <p className="max-w-md text-xs sm:text-sm text-[#F5F0E8]/70 leading-relaxed">
+              Grouped strictly by technologies demonstrated in coursework, QSpiders training, and live deployed projects.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {skillGroups.map((group) => {
+              const selected = activeSkillGroup === group.id;
+              return (
+                <button
+                  type="button"
+                  key={group.id}
+                  onClick={() => setActiveSkillGroup(group.id)}
+                  data-interactive="true"
+                  className={`text-left p-6 rounded-[2px] border transition-colors ${
+                    selected
+                      ? 'bg-[#193B70]/55 border-[#C9A34E]'
+                      : 'bg-[#17151A]/45 border-[#F5F0E8]/14 hover:border-[#C9A34E]/55'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: group.accent }}
+                      aria-hidden="true"
+                    />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#E3C982]/85 tabular-nums">
+                      {group.items.length} skills
                     </span>
                   </div>
-                  <div className="text-sm font-bold text-[#ede9df]">{item.title}</div>
-                  <div className="text-xs text-[#ede9df]/60 mb-1.5">{item.org}</div>
-                  <p className="text-xs text-[#ede9df]/75 leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </TiltCard>
-        </div>
-
-        <div className="lg:col-span-7">
-          <TechnologyConstellation />
-        </div>
-      </div>
-
-      {/* Engineering Approach Strip */}
-      <div className="mt-12 pt-10 border-t border-[#c9a227]/20">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
-          <h3 className="text-lg sm:text-xl font-bold text-[#ede9df]">Engineering Approach</h3>
-          <span className="text-[11px] font-mono text-[#c9a227] uppercase tracking-wider">Principles</span>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {approach.map((item) => (
-            <div
-              key={item.index}
-              className="p-5 rounded-sm bg-[#09132e] border-t-2 border-[#c9a227]/55 border-x border-b border-x-[#355cc2]/25 border-b-[#355cc2]/25"
-            >
-              <div className="text-xs font-mono text-[#c9a227] mb-2">{item.index}</div>
-              <div className="text-sm font-bold text-[#ede9df] mb-1.5">{item.title}</div>
-              <p className="text-xs text-[#ede9df]/75 leading-relaxed">{item.text}</p>
-            </div>
-          ))}
+                  <h3 className="font-display text-xl font-bold text-[#FFFCF7] mb-1.5">
+                    {group.title}
+                  </h3>
+                  <p className="text-xs text-[#F5F0E8]/70 leading-relaxed mb-4">
+                    {group.summary}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.items.map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-2.5 py-1 text-[11px] font-mono text-[#FFFCF7]/90 bg-[#0d1629] border border-[#F5F0E8]/15"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

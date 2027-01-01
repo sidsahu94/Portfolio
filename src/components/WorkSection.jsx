@@ -8,7 +8,6 @@ import {
   IconChain,
   IconFeed,
 } from './Icons';
-import TiltCard from './TiltCard';
 import ProjectArtwork from './ProjectArtwork';
 import { projects, archiveProjects } from '../data/projects';
 
@@ -21,14 +20,88 @@ const PROJECT_ICONS = {
   newsexplorer: IconFeed,
 };
 
-function ProjectActions({ project, onSelectProject }) {
+// Distinct visual identity per project per §6 of the brief
+const PROJECT_THEME = {
+  'sid-algo': {
+    surface: 'bg-[#101E3B] text-[#F5F0E8] border-[#C9A34E]/35',
+    title: 'text-[#FFFCF7]',
+    sub: 'text-[#E3C982]',
+    body: 'text-[#F5F0E8]/78',
+    rule: 'border-[#C9A34E]/25',
+    num: 'text-[#C9A34E]',
+    accent: '#C9A34E',
+    cta: 'bg-[#C9A34E] text-[#17151A] hover:bg-[#E3C982]',
+    ctaSec: 'border-[#E3C982]/35 text-[#F5F0E8] hover:border-[#E3C982]',
+    link: 'text-[#E3C982] hover:text-[#FFFCF7]',
+    tag: 'text-[#F5F0E8]/70',
+    iconBg: '#193B70',
+  },
+  'infinite-heroes': {
+    surface: 'bg-[#17151A] text-[#F5F0E8] border-[#801B35]/55',
+    title: 'text-[#FFFCF7]',
+    sub: 'text-[#E3C982]',
+    body: 'text-[#F5F0E8]/76',
+    rule: 'border-[#801B35]/40',
+    num: 'text-[#801B35]',
+    accent: '#801B35',
+    cta: 'bg-[#801B35] text-[#FFFCF7] hover:bg-[#4C1025]',
+    ctaSec: 'border-[#F5F0E8]/25 text-[#F5F0E8] hover:border-[#E3C982]',
+    link: 'text-[#E3C982] hover:text-[#FFFCF7]',
+    tag: 'text-[#F5F0E8]/70',
+    iconBg: '#801B35',
+  },
+  socialverse: {
+    surface: 'bg-[#FFFCF7] text-[#17151A] border-[#17151A]/16',
+    title: 'text-[#17151A]',
+    sub: 'text-[#801B35]',
+    body: 'text-[#625C61]',
+    rule: 'border-[#17151A]/15',
+    num: 'text-[#801B35]',
+    accent: '#801B35',
+    cta: 'bg-[#801B35] text-[#FFFCF7] hover:bg-[#4C1025]',
+    ctaSec: 'border-[#17151A]/25 text-[#17151A] hover:border-[#801B35]',
+    link: 'text-[#193B70] hover:text-[#801B35]',
+    tag: 'text-[#625C61]',
+    iconBg: '#801B35',
+  },
+  'bill-executive': {
+    surface: 'bg-[#FFFCF7] text-[#17151A] border-[#C9A34E]/45',
+    title: 'text-[#17151A]',
+    sub: 'text-[#801B35]',
+    body: 'text-[#625C61]',
+    rule: 'border-[#C9A34E]/35',
+    num: 'text-[#C9A34E]',
+    accent: '#C9A34E',
+    cta: 'bg-[#17151A] text-[#FFFCF7] hover:bg-[#801B35]',
+    ctaSec: 'border-[#17151A]/25 text-[#17151A] hover:border-[#17151A]',
+    link: 'text-[#801B35] hover:text-[#17151A]',
+    tag: 'text-[#625C61]',
+    iconBg: '#C9A34E',
+  },
+  'blockchain-voting': {
+    surface: 'bg-[#101E3B] text-[#F5F0E8] border-[#27866C]/45',
+    title: 'text-[#FFFCF7]',
+    sub: 'text-[#6ee7b7]',
+    body: 'text-[#F5F0E8]/78',
+    rule: 'border-[#27866C]/35',
+    num: 'text-[#27866C]',
+    accent: '#27866C',
+    cta: 'bg-[#27866C] text-[#FFFCF7] hover:bg-[#1e6a55]',
+    ctaSec: 'border-[#F5F0E8]/25 text-[#F5F0E8] hover:border-[#6ee7b7]',
+    link: 'text-[#E3C982] hover:text-[#FFFCF7]',
+    tag: 'text-[#F5F0E8]/70',
+    iconBg: '#27866C',
+  },
+};
+
+function ProjectActions({ project, theme, onSelectProject }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#c9a227]/15">
+    <div className={`flex flex-wrap items-center justify-between gap-3 pt-4 border-t ${theme.rule}`}>
       <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => onSelectProject && onSelectProject(project, 'demo')}
-          className="btn-vfx px-3.5 py-2 rounded-sm text-xs font-semibold bg-[#ede9df] text-[#060c1d] hover:bg-[#d9d2c4]"
+          className={`btn-vfx px-4 py-2 text-xs font-semibold rounded-[2px] ${theme.cta}`}
         >
           Live Launch
         </button>
@@ -36,16 +109,16 @@ function ProjectActions({ project, onSelectProject }) {
           href={project.liveUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-vfx flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/35"
+          className={`btn-vfx inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-[2px] border transition-colors ${theme.ctaSec}`}
         >
           <span>Open Site</span>
-          <IconExternal className="w-3.5 h-3.5 text-[#c9a227]" />
+          <IconExternal className="w-3.5 h-3.5" />
         </a>
       </div>
       <button
         type="button"
         onClick={() => onSelectProject && onSelectProject(project, 'specs')}
-        className="text-xs font-semibold text-[#c9a227] hover:text-[#ede9df] underline underline-offset-4 transition-colors"
+        className={`link-draw text-xs font-semibold ${theme.link}`}
       >
         Case Study
       </button>
@@ -57,196 +130,203 @@ export default function WorkSection({ onSelectProject }) {
   const [filter, setFilter] = useState('All');
   const categories = ['All', 'Fintech', 'Interactive / Web', 'Real-Time / Systems', 'Web3 / Blockchain'];
 
-  const filteredProjects =
-    filter === 'All' ? projects : projects.filter((p) => p.category === filter);
-
-  const featured = filteredProjects.find((p) => p.id === 'sid-algo') && filter === 'All'
-    ? filteredProjects[0]
-    : null;
-  const rest = featured ? filteredProjects.slice(1) : filteredProjects;
+  const filtered = filter === 'All' ? projects : projects.filter((p) => p.category === filter);
+  const featured = filter === 'All' ? filtered.find((p) => p.id === 'sid-algo') : null;
+  const rest = featured ? filtered.filter((p) => p.id !== 'sid-algo') : filtered;
 
   return (
-    <section id="work" className="relative py-24 px-5 sm:px-10 md:px-16 max-w-6xl mx-auto z-20">
-      <div className="flex flex-col items-start mb-14 border-b border-[#c9a227]/20 pb-8">
-        <span className="text-xs font-semibold tracking-[0.28em] uppercase text-[#c9a227] mb-2">
-          Selected Works // 01–06
-        </span>
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#ede9df] mb-3">
-          Individually Crafted <span className="text-emerald-gold font-serif">Systems</span>
-        </h2>
-        <p className="max-w-2xl text-[#ede9df]/70 text-xs sm:text-sm leading-relaxed">
-          Five flagship engineering builds presented with bespoke architectural schematics, problem statements, and verified live deployments — plus an archived web reader.
-        </p>
+    <section id="work" className="relative py-24 px-5 sm:px-10 md:px-16 bg-[#F5F0E8] text-[#17151A] z-20">
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-8 border-b border-[#17151A]/15">
+          <div>
+            <div className="flex items-center gap-3 mb-3">
+              <span className="w-8 h-[2px] bg-[#193B70]" aria-hidden="true" />
+              <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#193B70]">
+                Project Exhibition · 01–06
+              </span>
+            </div>
+            <h2 className="font-display text-[clamp(2.1rem,5vw,3.8rem)] font-bold tracking-tight leading-[1.06] text-[#17151A]">
+              Selected <em className="italic font-semibold text-[#801B35]">Work</em>
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#625C61] leading-relaxed">
+            Individually art-directed showcases featuring architectural schematics, problem statements, and verified live deployments.
+          </p>
+        </div>
 
-        {/* Category Filters */}
-        <div className="flex flex-wrap items-center gap-2 mt-6">
+        {/* Category Filter Tabs */}
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-12">
           {categories.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setFilter(cat)}
               data-interactive="true"
-              className={`btn-vfx px-3.5 py-1.5 rounded-sm text-xs font-medium border ${
+              className={`pb-1.5 text-xs sm:text-sm font-medium border-b-2 transition-colors ${
                 filter === cat
-                  ? 'bg-[#c9a227] text-[#060c1d] border-[#c9a227] font-semibold'
-                  : 'bg-[#09132e] text-[#ede9df]/75 hover:text-[#ede9df] border-[#355cc2]/35 hover:border-[#c9a227]/50'
+                  ? 'text-[#801B35] border-[#801B35] font-semibold'
+                  : 'text-[#625C61] border-transparent hover:text-[#17151A]'
               }`}
             >
               {cat}
             </button>
           ))}
         </div>
-      </div>
 
-      {/* Featured Stage 01: Full-width asymmetric composition */}
-      {featured && (() => {
-        const FeaturedIcon = PROJECT_ICONS[featured.id] || IconTrade;
-        return (
-          <TiltCard
-            as="article"
-            maxTilt={2.2}
-            className="group rounded-sm p-5 sm:p-7 mb-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
-            data-interactive="true"
-          >
-            <div className="lg:col-span-7 border border-[#355cc2]/35 rounded-sm overflow-hidden bg-[#060c1d]">
-              <ProjectArtwork projectId={featured.id} />
-            </div>
-            <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="p-2 rounded-sm bg-[#060c1d] border border-[#c9a227]/40 text-[#c9a227]">
-                      <FeaturedIcon className="w-4 h-4" />
-                    </span>
-                    <span className="px-2.5 py-1 rounded-sm text-[10px] font-semibold tracking-wider uppercase bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
-                      {featured.badge}
-                    </span>
-                  </div>
-                  <span className="text-sm font-mono text-[#c9a227] tabular-nums">{featured.number}</span>
-                </div>
-                <h3 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#ede9df] mb-1 group-hover:text-[#c9a227] transition-colors">
-                  {featured.title}
-                </h3>
-                <p className="text-xs font-medium text-[#c9a227] mb-3 tracking-wide">{featured.subtitle}</p>
-                <p className="text-xs sm:text-sm text-[#ede9df]/80 leading-relaxed mb-4">{featured.description}</p>
-                <div className="p-3.5 rounded-sm bg-[#060c1d] border-l-2 border-[#c9a227] text-xs text-[#ede9df]/75 leading-relaxed mb-5">
-                  <span className="font-mono text-[#c9a227] uppercase tracking-wider text-[10px] block mb-1">Problem Solved</span>
-                  {featured.problem}
-                </div>
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {featured.tech.map((t) => (
-                    <span key={t} className="px-2.5 py-1 rounded-sm text-[11px] font-mono text-[#ede9df]/85 bg-[#060c1d] border border-[#355cc2]/35">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-              </div>
-              <ProjectActions project={featured} onSelectProject={onSelectProject} />
-            </div>
-          </TiltCard>
-        );
-      })()}
-
-      {/* Asymmetric Editorial Stages 02–05 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-        {rest.map((project, idx) => {
-          const ProjectIcon = PROJECT_ICONS[project.id] || IconLayers;
-          const spanClass =
-            idx === 0 ? 'lg:col-span-7' : idx === 1 ? 'lg:col-span-5' : idx === 2 ? 'lg:col-span-5' : 'lg:col-span-7';
+        {/* Featured Exhibit 01 — Deep Sapphire & Antique Gold */}
+        {featured && (() => {
+          const theme = PROJECT_THEME[featured.id];
+          const Icon = PROJECT_ICONS[featured.id] || IconTrade;
           return (
-            <TiltCard
-              key={project.id}
-              as="article"
-              maxTilt={3}
-              className={`group rounded-sm p-5 sm:p-6 flex flex-col justify-between gap-5 ${spanClass}`}
+            <article
+              className={`group rounded-[2px] border p-6 sm:p-8 lg:p-10 mb-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center ${theme.surface}`}
               data-interactive="true"
             >
-              <div>
-                <div className="flex items-center justify-between gap-3 mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="p-2 rounded-sm bg-[#060c1d] border border-[#c9a227]/35 text-[#c9a227]">
-                      <ProjectIcon className="w-4 h-4" />
-                    </span>
-                    <span className="px-2.5 py-1 rounded-sm text-[10px] font-semibold tracking-wider uppercase bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
-                      {project.badge}
+              <div className="lg:col-span-7 overflow-hidden border border-[#C9A34E]/30 bg-[#060c1d]">
+                <ProjectArtwork projectId={featured.id} />
+              </div>
+              <div className="lg:col-span-5 flex flex-col justify-between gap-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="p-2 text-[#FFFCF7]" style={{ backgroundColor: theme.iconBg }}>
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E3C982]">
+                        {featured.badge}
+                      </span>
+                    </div>
+                    <span className={`font-display text-4xl font-bold leading-none tabular-nums ${theme.num}`}>
+                      {featured.number}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-[#ede9df]/70 tabular-nums">{project.number}</span>
-                </div>
-
-                <div className="mb-5 border border-[#355cc2]/30 rounded-sm overflow-hidden bg-[#060c1d] aspect-[16/9]">
-                  <ProjectArtwork projectId={project.id} />
-                </div>
-
-                <div className="flex flex-wrap items-baseline gap-2 mb-1">
-                  <h3 className="text-2xl font-bold text-[#ede9df] group-hover:text-[#c9a227] transition-colors">
-                    {project.title}
+                  <h3 className={`font-display text-3xl sm:text-4xl font-bold mb-1 ${theme.title}`}>
+                    {featured.title}
                   </h3>
-                  {project.alias && (
-                    <span className="text-[11px] font-mono text-[#ede9df]/55">({project.alias})</span>
-                  )}
-                </div>
-                <p className="text-xs font-medium text-[#c9a227] mb-3 tracking-wide">{project.subtitle}</p>
-                <p className="text-xs sm:text-sm text-[#ede9df]/75 leading-relaxed mb-5">{project.description}</p>
-              </div>
-
-              <div>
-                <div className="flex flex-wrap gap-1.5 mb-5">
-                  {project.tech.map((t) => (
-                    <span key={t} className="px-2.5 py-1 rounded-sm text-[11px] font-mono text-[#ede9df]/85 bg-[#060c1d] border border-[#355cc2]/35">
-                      {t}
+                  <p className={`text-xs font-mono mb-4 tracking-wide ${theme.sub}`}>{featured.subtitle}</p>
+                  <p className={`text-sm leading-relaxed mb-5 ${theme.body}`}>{featured.description}</p>
+                  <div className="pl-4 border-l-2 border-[#C9A34E] text-xs text-[#F5F0E8]/85 leading-relaxed mb-5">
+                    <span className="font-mono text-[#E3C982] uppercase tracking-wider text-[10px] block mb-1">
+                      Problem Solved
                     </span>
-                  ))}
+                    {featured.problem}
+                  </div>
+                  <div className={`flex flex-wrap gap-x-3 gap-y-1 mb-6 text-[11px] font-mono ${theme.tag}`}>
+                    {featured.tech.map((t, i) => (
+                      <span key={t}>
+                        {t}
+                        {i < featured.tech.length - 1 ? <span className="ml-3 opacity-35">·</span> : null}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <ProjectActions project={project} onSelectProject={onSelectProject} />
+                <ProjectActions project={featured} theme={theme} onSelectProject={onSelectProject} />
               </div>
-            </TiltCard>
+            </article>
           );
-        })}
-      </div>
+        })()}
 
-      {/* Archive Build Strip (preserves NewsExplorer live link) */}
-      {filter === 'All' && archiveProjects.map((item) => (
-        <div
-          key={item.id}
-          className="mt-10 surface-card rounded-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-          data-interactive="true"
-        >
-          <div className="flex items-start sm:items-center gap-3.5">
-            <span className="p-2 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#c9a227]">
-              <IconFeed className="w-4 h-4" />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-[#c9a227] tabular-nums">{item.number}</span>
-                <span className="text-sm font-bold text-[#ede9df]">{item.title}</span>
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 bg-[#0d1c45] text-[#ede9df]/75 border border-[#355cc2]/30">
-                  Archive Build
-                </span>
+        {/* Asymmetric Exhibits 02–05 */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8">
+          {rest.map((project, idx) => {
+            const theme = PROJECT_THEME[project.id] || PROJECT_THEME.socialverse;
+            const Icon = PROJECT_ICONS[project.id] || IconLayers;
+            const spanClass =
+              idx === 0 ? 'lg:col-span-7' : idx === 1 ? 'lg:col-span-5' : idx === 2 ? 'lg:col-span-5' : 'lg:col-span-7';
+            return (
+              <article
+                key={project.id}
+                className={`group rounded-[2px] border p-5 sm:p-7 flex flex-col justify-between gap-5 transition-shadow hover:shadow-lg ${theme.surface} ${spanClass}`}
+                data-interactive="true"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="p-1.5 text-[#FFFCF7]" style={{ backgroundColor: theme.iconBg }}>
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span className={`font-mono text-[11px] uppercase tracking-[0.16em] ${theme.tag}`}>
+                        {project.badge}
+                      </span>
+                    </div>
+                    <span className={`font-display text-3xl font-bold leading-none tabular-nums ${theme.num}`}>
+                      {project.number}
+                    </span>
+                  </div>
+
+                  <div className="mb-5 overflow-hidden border border-black/15 bg-[#060c1d] aspect-[16/9]">
+                    <ProjectArtwork projectId={project.id} />
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline gap-2 mb-1">
+                    <h3 className={`font-display text-2xl sm:text-[1.75rem] font-bold ${theme.title}`}>
+                      {project.id === 'blockchain-voting' ? 'SECURECHAIN LEDGER' : project.title}
+                    </h3>
+                    {project.id === 'blockchain-voting' && (
+                      <span className={`text-[11px] font-mono ${theme.tag}`}>(Blockchain Voting)</span>
+                    )}
+                    {project.alias && (
+                      <span className={`text-[11px] font-mono ${theme.tag}`}>({project.alias})</span>
+                    )}
+                  </div>
+                  <p className={`text-xs font-mono mb-3 tracking-wide ${theme.sub}`}>{project.subtitle}</p>
+                  <p className={`text-sm leading-relaxed mb-5 ${theme.body}`}>{project.description}</p>
+                </div>
+
+                <div>
+                  <div className={`flex flex-wrap gap-x-2.5 gap-y-1 mb-5 text-[11px] font-mono ${theme.tag}`}>
+                    {project.tech.map((t, i) => (
+                      <span key={t}>
+                        {t}
+                        {i < project.tech.length - 1 ? <span className="ml-2.5 opacity-35">·</span> : null}
+                      </span>
+                    ))}
+                  </div>
+                  <ProjectActions project={project} theme={theme} onSelectProject={onSelectProject} />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Archive Build Strip */}
+        {filter === 'All' && archiveProjects.map((item) => (
+          <div
+            key={item.id}
+            className="mt-10 py-5 border-t border-b border-[#17151A]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+            data-interactive="true"
+          >
+            <div className="flex items-start sm:items-center gap-4">
+              <span className="font-display text-2xl font-bold text-[#193B70] tabular-nums">{item.number}</span>
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-display text-lg font-bold text-[#17151A]">{item.title}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#625C61]">Archive Build</span>
+                </div>
+                <p className="text-xs sm:text-sm text-[#625C61] mt-0.5">{item.subtitle} — {item.description}</p>
               </div>
-              <p className="text-xs text-[#ede9df]/65 mt-0.5">{item.subtitle} — {item.description}</p>
+            </div>
+            <div className="flex items-center gap-4 shrink-0">
+              <a
+                href={item.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-draw inline-flex items-center gap-1.5 text-xs font-semibold text-[#17151A]"
+              >
+                <span>Open Site</span>
+                <IconExternal className="w-3.5 h-3.5" />
+              </a>
+              <button
+                type="button"
+                onClick={() => onSelectProject && onSelectProject(item, 'specs')}
+                className="link-draw text-xs font-semibold text-[#801B35]"
+              >
+                Notes
+              </button>
             </div>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={item.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-vfx flex items-center gap-1.5 px-3 py-2 rounded-sm text-xs font-semibold bg-[#0d1c45] hover:bg-[#12275e] text-[#ede9df] border border-[#c9a227]/35"
-            >
-              <span>Open Site</span>
-              <IconExternal className="w-3.5 h-3.5 text-[#c9a227]" />
-            </a>
-            <button
-              type="button"
-              onClick={() => onSelectProject && onSelectProject(item, 'specs')}
-              className="text-xs font-semibold text-[#c9a227] hover:underline"
-            >
-              Notes
-            </button>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </section>
   );
 }

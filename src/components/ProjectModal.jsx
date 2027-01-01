@@ -24,38 +24,38 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#060c1d]/92"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#17151A]/75 backdrop-blur-sm"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-modal-title"
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] bg-[#09132e] border border-[#c9a227]/45 rounded-sm flex flex-col overflow-hidden text-[#ede9df]"
+        className="relative w-full max-w-4xl max-h-[92vh] modal-shell flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#c9a227]/20 bg-[#060c1d]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#17151A]/15 bg-[#F5F0E8]">
           <div className="flex items-center gap-3">
             {project.number && (
-              <span className="text-xs font-mono text-[#c9a227] tabular-nums">{project.number}</span>
+              <span className="font-display text-lg font-bold text-[#801B35] tabular-nums">{project.number}</span>
             )}
-            <span className="px-2.5 py-1 rounded-sm text-[10px] font-semibold tracking-wider uppercase bg-[#0d1c45] text-[#c9a227] border border-[#c9a227]/30">
-              {project.badge}
-            </span>
-            <h2 id="project-modal-title" className="text-lg font-bold text-[#ede9df]">
-              {project.title}
+            <h2 id="project-modal-title" className="font-display text-xl font-bold text-[#17151A]">
+              {project.id === 'blockchain-voting' ? 'SECURECHAIN LEDGER' : project.title}
             </h2>
+            <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-[#625C61]">
+              · {project.badge}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setActiveTab('specs')}
-              className={`px-3 py-1.5 rounded-sm text-xs font-semibold border transition-colors ${
+              className={`text-xs font-semibold pb-0.5 border-b-2 transition-colors ${
                 activeTab === 'specs'
-                  ? 'bg-[#c9a227] text-[#060c1d] border-[#c9a227]'
-                  : 'bg-[#0d1c45] text-[#ede9df]/80 border-[#355cc2]/35'
+                  ? 'text-[#801B35] border-[#801B35]'
+                  : 'text-[#625C61] border-transparent hover:text-[#17151A]'
               }`}
             >
               Case Study
@@ -63,10 +63,10 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
             <button
               type="button"
               onClick={() => setActiveTab('demo')}
-              className={`px-3 py-1.5 rounded-sm text-xs font-semibold border transition-colors ${
+              className={`text-xs font-semibold pb-0.5 border-b-2 transition-colors ${
                 activeTab === 'demo'
-                  ? 'bg-[#c9a227] text-[#060c1d] border-[#c9a227]'
-                  : 'bg-[#0d1c45] text-[#ede9df]/80 border-[#355cc2]/35'
+                  ? 'text-[#801B35] border-[#801B35]'
+                  : 'text-[#625C61] border-transparent hover:text-[#17151A]'
               }`}
             >
               Live Launch
@@ -75,7 +75,7 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
               type="button"
               onClick={onClose}
               aria-label="Close project modal"
-              className="p-1.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/30 text-[#ede9df] transition-colors"
+              className="ml-2 p-1.5 text-[#17151A] border border-[#17151A]/20 hover:bg-[#801B35] hover:text-[#FFFCF7] hover:border-[#801B35] transition-colors"
             >
               <IconClose className="w-4 h-4" />
             </button>
@@ -83,7 +83,7 @@ export default function ProjectModal({ project, initialTab = 'specs', isOpen, on
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6 text-sm bg-[#FFFCF7] text-[#17151A]">
           {/* Project Visual Scene */}
           <div className="w-full rounded-sm overflow-hidden border border-[#355cc2]/35 bg-[#060c1d] max-h-[240px]">
             <ProjectArtwork projectId={project.id} className="max-h-[240px] object-contain" />

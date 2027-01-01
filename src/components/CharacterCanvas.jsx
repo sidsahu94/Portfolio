@@ -401,41 +401,42 @@ export default function CharacterCanvas({ onLoaded }) {
     };
   }, [isReady]);
 
+  const [posterFailed, setPosterFailed] = useState(false);
+
   return (
-    <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#0c0c0c] touch-none">
-      {/* Skeleton Loader while Tier 1 frames preload */}
-      {!isReady && (
-        <div
-          className="absolute inset-0 z-30 flex flex-col justify-between p-6 sm:p-10 md:p-14 bg-[#0c0c0c]"
-          aria-busy="true"
-          aria-label="Loading interactive portrait"
-        >
-          <div className="h-14" />
-          <div className="hidden md:flex items-center justify-center flex-1">
-            <div className="w-[340px] h-[240px] bg-[#09132e] border border-[#c9a227]/20 rounded-sm animate-pulse flex flex-col items-center justify-center gap-3 ml-24">
-              <div className="w-20 h-20 bg-[#0d1c45] rounded-sm" />
-              <div className="w-28 h-2 bg-[#12275e]" />
-              <div className="text-[11px] font-mono text-[#c9a227]">
-                LOADING PORTRAIT {loadProgress}%
-              </div>
-            </div>
-          </div>
-          <div className="max-w-sm space-y-3 animate-pulse">
-            <div className="w-28 h-3 bg-[#0d1c45]" />
-            <div className="w-64 h-10 bg-[#09132e]" />
-            <div className="w-72 h-12 bg-[#09132e]" />
-            <div className="flex gap-3">
-              <div className="w-28 h-10 bg-[#12275e]" />
-              <div className="w-28 h-10 bg-[#09132e]" />
-            </div>
-          </div>
+    <div className="relative w-full h-full overflow-hidden bg-[#0c0c0c] touch-none">
+      {/* Instant first-paint hero portrait (zero blocking percentage loader!) */}
+      {!posterFailed ? (
+        <img
+          src="/center.webp"
+          alt="Portrait of Sidhanta Manoj Sahu, Java Full Stack Developer"
+          fetchPriority="high"
+          decoding="async"
+          onError={() => {
+            setPosterFailed(true);
+            if (import.meta.env.DEV) {
+              console.warn('Hero portrait /center.webp failed to load; showing monogram fallback.');
+            }
+          }}
+          className={`absolute inset-0 w-full h-full object-cover object-top transition-opacity duration-500 ${
+            isReady ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        />
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#101E3B] text-[#E3C982]">
+          <span className="font-display text-6xl font-bold tracking-wider">SM</span>
+          <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.22em] text-[#F5F0E8]/70">
+            Sidhanta Manoj Sahu
+          </span>
         </div>
       )}
 
-      {/* Rock-solid motionless canvas: zero CSS 3D transforms */}
+      {/* Interactive 360° canvas cross-fades in seamlessly once background frames finish */}
       <canvas
         ref={canvasRef}
-        className="block w-full h-full"
+        className={`block w-full h-full transition-opacity duration-500 ${
+          isReady ? 'opacity-100' : 'opacity-0'
+        }`}
         style={{
           transform: 'none',
           filter: 'none',
