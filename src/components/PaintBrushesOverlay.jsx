@@ -237,11 +237,11 @@ export default function PaintBrushesOverlay({
     const fillCanvasBase = () => {
       coverCtx.save();
       coverCtx.globalCompositeOperation = 'source-over';
-      coverCtx.fillStyle = '#F3F0E8';
+      coverCtx.fillStyle = '#0c0c0c';
       coverCtx.fillRect(0, 0, w, h);
 
-      // Subtle warm-paper weave grain on the blank Atelier canvas before painting begins
-      coverCtx.strokeStyle = 'rgba(23, 24, 23, 0.04)';
+      // Subtle tactile woven canvas grain on the blank surface before painting begins
+      coverCtx.strokeStyle = 'rgba(201, 162, 39, 0.035)';
       coverCtx.lineWidth = 1;
       for (let x = 0; x < w; x += 18) {
         coverCtx.beginPath();

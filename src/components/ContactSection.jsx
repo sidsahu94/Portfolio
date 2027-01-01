@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import TiltCard from './TiltCard';
 
 export default function ContactSection({ onOpenLegal }) {
-  const [copyStatus, setCopyStatus] = useState('idle');
+  const [copyStatus, setCopyStatus] = useState('idle'); // 'idle' | 'copied' | 'error'
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
 
@@ -26,202 +27,216 @@ export default function ContactSection({ onOpenLegal }) {
     copyStatus === 'copied' ? 'Copied' : copyStatus === 'error' ? 'Select email' : 'Copy';
 
   return (
-    <section id="contact" className="relative py-24 px-5 sm:px-10 md:px-16 bg-[#F7F3EC] text-[#20201E] border-t border-[#20201E]/15 z-20">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 pb-8 border-b border-[#20201E]/20">
+    <section id="contact" className="relative py-24 px-5 sm:px-10 md:px-16 max-w-6xl mx-auto z-20">
+      <div className="flex flex-col items-start mb-12 border-b border-[#c9a227]/20 pb-8">
+        <span className="text-xs font-semibold tracking-[0.28em] uppercase text-[#c9a227] mb-2">
+          Get in Touch
+        </span>
+        <h2 className="text-[clamp(1.75rem,4.5vw,3rem)] font-bold tracking-tight text-[#ede9df] mb-3 leading-[1.12]">
+          Let&apos;s Build Something <span className="text-emerald-gold font-serif">Reliable</span>
+        </h2>
+        <p className="max-w-xl text-[#ede9df]/75 text-xs sm:text-sm leading-relaxed">
+          Open to full-time software engineering roles, full-stack projects, and technical collaborations.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+        {/* Direct Contact Channels — flat hairline rows (no nested cards-inside-cards) */}
+        <TiltCard as="div" className="flex flex-col justify-between rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2.5}>
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="w-8 h-[2px] bg-[#65765B]" aria-hidden="true" />
-              <span className="text-[11px] font-mono tracking-[0.22em] uppercase text-[#65765B]">
-                Contact Studio
-              </span>
-            </div>
-            <h2 className="font-display text-[clamp(2rem,4.6vw,3.5rem)] font-bold tracking-tight leading-[1.08] text-[#20201E]">
-              Let&apos;s Build Something <em className="italic font-semibold text-[#B84E35]">Reliable</em>
-            </h2>
-          </div>
-          <p className="max-w-md text-[#55524D] text-sm leading-relaxed">
-            Open to full-time software engineering roles, full-stack projects, and technical collaborations.
-          </p>
-        </div>
+            <h3 className="text-xl font-bold text-[#ede9df] mb-5">Direct Channels</h3>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Direct Channels — open editorial ledger rows */}
-          <div className="lg:col-span-5 space-y-6">
-            <h3 className="font-display text-2xl font-bold text-[#20201E]">Direct Channels</h3>
-
-            <div className="divide-y divide-[#20201E]/15 border-t border-b border-[#20201E]/15">
+            <div className="divide-y divide-[#355cc2]/25 border-t border-b border-[#355cc2]/25">
               <button
                 type="button"
                 onClick={copyEmail}
-                className="w-full text-left flex items-center justify-between py-4 hover:bg-[#EAE3D8]/60 px-2 -mx-2 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#B84E35]"
+                className="w-full text-left flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
+                title="Copy email address"
                 aria-label="Copy email address sidhantas786@gmail.com"
               >
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B84E35]">Email</div>
-                  <div className="text-sm font-semibold text-[#20201E] break-all">
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Email</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df] break-all">
                     sidhantas786@gmail.com
                   </div>
                 </div>
-                <span className="text-[11px] font-mono text-[#315D9B] shrink-0 ml-3">{copyLabel}</span>
+                <span className="text-[11px] font-mono text-[#c9a227] shrink-0 ml-3">
+                  {copyLabel}
+                </span>
               </button>
 
               <a
                 href="tel:+917738681754"
-                className="flex items-center justify-between py-4 hover:bg-[#EAE3D8]/60 px-2 -mx-2 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#B84E35]"
+                className="flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B84E35]">Phone</div>
-                  <div className="text-sm font-semibold text-[#20201E] tabular-nums">+91 7738681754</div>
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Phone</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df] tabular-nums">
+                    +91 7738681754
+                  </div>
                 </div>
-                <span className="text-[11px] font-mono text-[#55524D] shrink-0 ml-3">Call</span>
+                <span className="text-[11px] font-mono text-[#ede9df]/70 shrink-0 ml-3">
+                  Call
+                </span>
               </a>
 
               <a
                 href="https://wa.me/917738681754"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between py-4 hover:bg-[#EAE3D8]/60 px-2 -mx-2 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#B84E35]"
+                className="flex items-center justify-between py-4 hover:bg-white/[0.03] px-1 -mx-1 transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B84E35]">WhatsApp</div>
-                  <div className="text-sm font-semibold text-[#20201E]">Direct Message</div>
+                  <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">WhatsApp</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#ede9df]">
+                    Direct Message
+                  </div>
                 </div>
-                <span className="text-[11px] font-mono text-[#55524D] shrink-0 ml-3">Message</span>
+                <span className="text-[11px] font-mono text-[#ede9df]/70 shrink-0 ml-3">
+                  Message
+                </span>
               </a>
 
-              <div className="py-4 px-2 -mx-2">
-                <div className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#B84E35]">Location</div>
-                <div className="text-sm font-semibold text-[#20201E]">Mumbai, Maharashtra, India</div>
+              <div className="py-4 px-1 -mx-1">
+                <div className="text-[11px] text-[#c9a227] uppercase tracking-wider font-mono">Location</div>
+                <div className="text-xs sm:text-sm font-semibold text-[#ede9df]">
+                  Mumbai, Maharashtra, India
+                </div>
               </div>
             </div>
+          </div>
 
-            <div className="flex flex-wrap gap-6 pt-2">
+          <div className="pt-6 mt-6">
+            <div className="text-xs text-[#ede9df]/70 mb-3">Profiles</div>
+            <div className="flex gap-3">
               <a
                 href="https://linkedin.com/in/sidhanta-sahu"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-draw text-sm font-semibold text-[#315D9B]"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
-                LinkedIn ↗
+                LinkedIn
               </a>
               <a
                 href="https://github.com/sidsahu94"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="link-draw text-sm font-semibold text-[#20201E]"
+                className="btn-vfx flex-1 text-center py-2.5 rounded-sm bg-[#0d1c45] hover:bg-[#12275e] border border-[#c9a227]/35 text-xs font-semibold text-[#ede9df] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
               >
-                GitHub ↗
+                GitHub
               </a>
             </div>
           </div>
+        </TiltCard>
 
-          {/* Inquiry Form on crisp paper sheet */}
-          <div className="lg:col-span-7 exhibit-surface p-6 sm:p-8">
-            <h3 className="font-display text-2xl font-bold text-[#20201E] mb-1.5">Send Direct Inquiry</h3>
-            <p className="text-xs text-[#55524D] mb-6">
-              Hiring for an engineering role or project? Send a short note below.
-            </p>
+        {/* Contact Form — iOS-safe 16px mobile inputs + scroll-mt-24 for keyboard visibility */}
+        <TiltCard as="div" className="rounded-sm p-6 sm:p-7" data-interactive="true" maxTilt={2}>
+          <h3 className="text-xl font-bold text-[#ede9df] mb-2">Send Direct Inquiry</h3>
+          <p className="text-xs text-[#ede9df]/70 mb-6">
+            Hiring for an engineering role or project? Send a short note below.
+          </p>
 
-            {submitted ? (
-              <div className="py-10 border-t border-b border-[#65765B]/45 space-y-2" role="status" aria-live="polite">
-                <div className="font-display text-2xl font-bold text-[#65765B]">Message Received</div>
-                <p className="text-sm text-[#55524D] max-w-md">
-                  Thank you for reaching out. Your inquiry has been noted and I will respond promptly.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setSubmitted(false)}
-                  className="link-draw mt-2 text-xs font-semibold text-[#20201E]"
-                >
-                  Send another message
-                </button>
+          {submitted ? (
+            <div
+              className="py-10 px-4 border-t border-b border-[#c9a227]/40 text-left space-y-2"
+              role="status"
+              aria-live="polite"
+            >
+              <div className="text-lg font-bold text-[#c9a227]">Message Received</div>
+              <p className="text-xs sm:text-sm text-[#ede9df]/80 max-w-sm">
+                Thank you for reaching out. Your inquiry has been noted and I will respond promptly.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSubmitted(false)}
+                className="mt-3 text-xs font-semibold text-[#c9a227] underline underline-offset-4 hover:text-[#ede9df]"
+              >
+                Send another message
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label htmlFor="contact-name" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
+                  Your Name
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  autoComplete="name"
+                  placeholder="Alex Morgan"
+                  value={formData.name}
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors"
+                />
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  <div>
-                    <label htmlFor="contact-name" className="block text-[11px] font-mono uppercase tracking-[0.16em] text-[#55524D] mb-1.5">
-                      Your Name
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      autoComplete="name"
-                      placeholder="Alex Morgan"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="scroll-mt-24 w-full px-3.5 py-2.5 bg-[#F7F3EC] border border-[#20201E]/25 text-[#20201E] placeholder-[#55524D]/60 text-base sm:text-sm focus:outline-none focus:border-[#B84E35] transition-colors"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="contact-email" className="block text-[11px] font-mono uppercase tracking-[0.16em] text-[#55524D] mb-1.5">
-                      Your Email
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="alex@company.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="scroll-mt-24 w-full px-3.5 py-2.5 bg-[#F7F3EC] border border-[#20201E]/25 text-[#20201E] placeholder-[#55524D]/60 text-base sm:text-sm focus:outline-none focus:border-[#B84E35] transition-colors"
-                    />
-                  </div>
-                </div>
 
-                <div>
-                  <label htmlFor="contact-message" className="block text-[11px] font-mono uppercase tracking-[0.16em] text-[#55524D] mb-1.5">
-                    Role or Project Details
-                  </label>
-                  <textarea
-                    id="contact-message"
-                    required
-                    rows={4}
-                    placeholder="Share details about the role, team, or technical challenge..."
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    className="scroll-mt-24 w-full px-3.5 py-2.5 bg-[#F7F3EC] border border-[#20201E]/25 text-[#20201E] placeholder-[#55524D]/60 text-base sm:text-sm focus:outline-none focus:border-[#B84E35] transition-colors resize-none"
-                  />
-                </div>
+              <div>
+                <label htmlFor="contact-email" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
+                  Your Email
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder="alex@company.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors"
+                />
+              </div>
 
-                <button
-                  type="submit"
-                  className="btn-vfx px-7 py-3 bg-[#20201E] hover:bg-[#B84E35] text-[#FFFEFB] font-semibold text-xs uppercase tracking-[0.16em] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B84E35]"
-                >
-                  Send Message
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
+              <div>
+                <label htmlFor="contact-message" className="block text-[11px] font-medium text-[#ede9df]/80 mb-1.5 uppercase tracking-wider font-mono">
+                  Role or Project Details
+                </label>
+                <textarea
+                  id="contact-message"
+                  required
+                  rows={4}
+                  placeholder="Share details about the role, team, or technical challenge..."
+                  value={formData.message}
+                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  className="scroll-mt-24 w-full px-4 py-3 rounded-sm bg-[#060c1d] border border-[#355cc2]/40 text-[#ede9df] placeholder-[#ede9df]/40 text-base sm:text-sm focus:outline-none focus:border-[#c9a227] transition-colors resize-none"
+                />
+              </div>
 
-        {/* Footer */}
-        <footer className="mt-20 pt-8 border-t border-[#20201E]/20 flex flex-col sm:flex-row items-center justify-between text-xs text-[#55524D] gap-4">
-          <div>
-            Copyright {new Date().getFullYear()} Sidhanta Manoj Sahu. All rights reserved.
-          </div>
-          <div className="flex flex-wrap items-center gap-6">
-            <button
-              type="button"
-              onClick={() => onOpenLegal && onOpenLegal('privacy')}
-              className="link-draw text-[#20201E] font-medium"
-            >
-              Privacy Policy
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenLegal && onOpenLegal('terms')}
-              className="link-draw text-[#20201E] font-medium"
-            >
-              Terms of Service
-            </button>
-            <span>Mumbai, India</span>
-          </div>
-        </footer>
+              <button
+                type="submit"
+                className="btn-vfx w-full py-3.5 rounded-sm bg-[#c9a227] hover:bg-[#d9b648] text-[#060c1d] font-semibold text-xs uppercase tracking-wider focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ede9df]"
+              >
+                Send Message
+              </button>
+            </form>
+          )}
+        </TiltCard>
       </div>
+
+      {/* Footer with Privacy Policy & Terms of Service */}
+      <footer className="mt-20 pt-8 border-t border-[#c9a227]/20 flex flex-col sm:flex-row items-center justify-between text-xs text-[#ede9df]/75 gap-4">
+        <div>
+          Copyright {new Date().getFullYear()} Sidhanta Manoj Sahu. All rights reserved.
+        </div>
+        <div className="flex flex-wrap items-center gap-6">
+          <button
+            type="button"
+            onClick={() => onOpenLegal && onOpenLegal('privacy')}
+            className="text-[#c9a227] hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
+          >
+            Privacy Policy
+          </button>
+          <button
+            type="button"
+            onClick={() => onOpenLegal && onOpenLegal('terms')}
+            className="text-[#c9a227] hover:underline focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#c9a227]"
+          >
+            Terms of Service
+          </button>
+          <span>Mumbai, India</span>
+        </div>
+      </footer>
     </section>
   );
 }

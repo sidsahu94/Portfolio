@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import CharacterCanvas from './components/CharacterCanvas';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
 import WorkSection from './components/WorkSection';
@@ -12,9 +13,8 @@ import LegalModal from './components/LegalModal';
 import CustomCursor from './components/CustomCursor';
 import PaintBrushesOverlay from './components/PaintBrushesOverlay';
 import PaintControlTray from './components/PaintControlTray';
-import ProgressMarker from './components/ProgressMarker';
+import AmbientVfxCanvas from './components/AmbientVfxCanvas';
 import { paintSound } from './utils/PaintSound';
-import { projects, archiveProjects } from './data/projects';
 
 const SPEEDS = [1, 2, 0.5];
 
@@ -141,38 +141,9 @@ export default function App() {
     }
   };
 
-  // Direct URL hash support for case studies (#project=sid-algo) + browser Back/Forward
-  useEffect(() => {
-    const allProjects = [...projects, ...archiveProjects];
-    const syncFromHash = () => {
-      const m = window.location.hash.match(/^#project=([a-z0-9-]+)$/);
-      if (m) {
-        const found = allProjects.find((p) => p.id === m[1]);
-        if (found) setSelectedProjectState({ project: found, tab: 'specs' });
-      }
-    };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
-  }, []);
-
-  const handleOpenProject = useCallback((project, tab = 'specs') => {
-    setSelectedProjectState({ project, tab });
-    if (project?.id) {
-      window.history.replaceState(null, '', `#project=${project.id}`);
-    }
-  }, []);
-
-  const handleCloseProject = useCallback(() => {
-    setSelectedProjectState({ project: null, tab: 'specs' });
-    if (window.location.hash.startsWith('#project=')) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  }, []);
-
   return (
-    <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#B84E35] selection:text-[#FFFEFB]">
-      <ProgressMarker />
+    <div className="relative min-h-screen bg-[#0c0c0c] text-[#ede9df] selection:bg-[#c9a227] selection:text-[#060c1d]">
+      <AmbientVfxCanvas />
       <PaintBrushesOverlay
         paused={paintPaused}
         speed={paintSpeed}
@@ -188,19 +159,29 @@ export default function App() {
         isInstallable={isInstallable}
       />
 
-      {/* Unified Atelier Editorial Flow */}
-      <main className="bg-[#F3F0E8] text-[#171817]">
-        <Hero
-          onOpenResume={() => setIsResumeOpen(true)}
-          onOpenContact={handleOpenContact}
-          onInstallApp={handleInstallApp}
-          isInstallable={isInstallable}
-        />
+      {/* Fullscreen Hero Section */}
+      <main>
+        <div className="relative w-full h-screen overflow-hidden bg-[#0c0c0c]">
+          <CharacterCanvas />
+          <Hero
+            onOpenResume={() => setIsResumeOpen(true)}
+            onOpenContact={handleOpenContact}
+            onInstallApp={handleInstallApp}
+            isInstallable={isInstallable}
+          />
+        </div>
 
-        <WorkSection onSelectProject={handleOpenProject} />
-        <AboutSection />
-        <ContactSection onOpenLegal={(type) => setLegalType(type)} />
-        <SunsetFinale onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+        {/* Lower Portfolio Sections (Rich Atmospheric Sapphire & Gold Backdrop) */}
+        <div className="relative z-20 section-backdrop border-t border-white/10">
+          <WorkSection
+            onSelectProject={(project, tab = 'specs') =>
+              setSelectedProjectState({ project, tab })
+            }
+          />
+          <AboutSection />
+          <ContactSection onOpenLegal={(type) => setLegalType(type)} />
+          <SunsetFinale onBackToTop={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+        </div>
       </main>
 
       <PaintControlTray
@@ -232,7 +213,7 @@ export default function App() {
         project={selectedProjectState.project}
         initialTab={selectedProjectState.tab}
         isOpen={!!selectedProjectState.project}
-        onClose={handleCloseProject}
+        onClose={() => setSelectedProjectState({ project: null, tab: 'specs' })}
       />
 
       <LegalModal

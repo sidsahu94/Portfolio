@@ -1,25 +1,23 @@
 import React, { useState } from 'react';
 
 /*
- * Interactive TechnologyConstellation adapted to the Pigment / Archive / Signal
- * gallery paper aesthetic (#FFFEFB surface, charcoal ink, oxide/cobalt/ochre/moss nodes).
+ * Interactive connected TechnologyConstellation replacing plain progress bars / tag walls.
+ * Hover or click any technology cluster node to highlight its direct engineering connections.
  */
 const CLUSTERS = [
   {
     id: 'core',
     label: 'Core Languages',
-    x: 115,
-    y: 96,
-    color: '#B84E35',
+    x: 110,
+    y: 92,
     skills: ['Java', 'Python', 'JavaScript (ES6+)', 'SQL', 'Solidity'],
     summary: 'Strongly typed backend fundamentals, scripting, relational querying, and smart contracts.',
   },
   {
     id: 'web',
     label: 'Full Stack & UI',
-    x: 320,
-    y: 84,
-    color: '#315D9B',
+    x: 310,
+    y: 78,
     skills: ['React.js', 'Redux Toolkit', 'Node.js', 'Express.js', 'Tailwind CSS', 'HTML5 / CSS3'],
     summary: 'Component-driven interfaces paired with layered Node.js and Express API services.',
   },
@@ -28,7 +26,6 @@ const CLUSTERS = [
     label: 'Real-Time & Systems',
     x: 245,
     y: 196,
-    color: '#C58B36',
     skills: ['WebRTC', 'Socket.io', 'Docker', 'Redis', 'REST APIs', 'Web3.js'],
     summary: 'Containerized scaling, Pub/Sub synchronization, NAT-traversed media pipelines, and Web3.',
   },
@@ -37,7 +34,6 @@ const CLUSTERS = [
     label: 'Databases & Storage',
     x: 425,
     y: 190,
-    color: '#65765B',
     skills: ['MongoDB (Replica Sets)', 'MySQL', 'SQLite', 'JDBC', 'Cloudinary'],
     summary: 'ACID transactions, relational modeling, offline-resilient embedded logs, and asset storage.',
   },
@@ -46,7 +42,6 @@ const CLUSTERS = [
     label: 'Mobile & Cloud',
     x: 115,
     y: 256,
-    color: '#B84E35',
     skills: ['Android Studio', 'XML', 'Service Workers', 'Git / GitHub', 'Vercel', 'Render'],
     summary: 'Installable PWAs, Android builds, version-controlled delivery, and live cloud hosting.',
   },
@@ -71,20 +66,21 @@ export default function TechnologyConstellation() {
     EDGES.some(([a, b]) => (a === activeId && b === id) || (b === activeId && a === id));
 
   return (
-    <div className="exhibit-surface p-6 sm:p-8 space-y-5" data-interactive="true">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#20201E]/15 pb-3">
+    <div className="surface-card card-reticle rounded-sm p-5 sm:p-7 space-y-5" data-interactive="true">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#c9a227]/15 pb-3">
         <div>
-          <h3 className="font-display text-2xl font-bold text-[#20201E]">Capability Map</h3>
-          <p className="text-xs text-[#55524D]">Select a node to explore its connected engineering stack.</p>
+          <h3 className="text-xl font-bold text-[#ede9df]">Technology Constellation</h3>
+          <p className="text-xs text-[#ede9df]/65">Select a domain node to inspect its connected stack.</p>
         </div>
-        <span className="text-[11px] font-mono text-[#B84E35] uppercase tracking-[0.18em]">
-          Interactive
+        <span className="text-[11px] font-mono text-[#c9a227] uppercase tracking-wider">
+          Interactive Map
         </span>
       </div>
 
-      {/* Connected SVG Map on paper ground */}
-      <div className="w-full bg-[#F7F3EC] border border-[#20201E]/12 p-2">
-        <svg viewBox="0 0 540 310" className="w-full h-auto" role="img" aria-label="Interactive technology capability map">
+      {/* Connected SVG Map */}
+      <div className="w-full bg-[#060c1d] border border-[#355cc2]/35 rounded-sm p-2">
+        <svg viewBox="0 0 540 310" className="w-full h-auto" role="img" aria-label="Interactive technology stack constellation">
+          {/* Edges */}
           {EDGES.map(([fromId, toId]) => {
             const a = CLUSTERS.find((c) => c.id === fromId);
             const b = CLUSTERS.find((c) => c.id === toId);
@@ -96,15 +92,16 @@ export default function TechnologyConstellation() {
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={hot ? active.color : '#20201E'}
-                strokeWidth={hot ? 2 : 1}
+                stroke={hot ? '#c9a227' : '#355cc2'}
+                strokeWidth={hot ? 2 : 1.1}
                 strokeDasharray={hot ? undefined : '4 5'}
-                opacity={hot ? 0.9 : 0.22}
+                opacity={hot ? 0.92 : 0.35}
                 style={{ transition: 'stroke 200ms ease, opacity 200ms ease' }}
               />
             );
           })}
 
+          {/* Nodes */}
           {CLUSTERS.map((node) => {
             const selected = node.id === activeId;
             const connected = isConnected(node.id);
@@ -127,29 +124,27 @@ export default function TechnologyConstellation() {
                 <circle
                   cx={node.x}
                   cy={node.y}
-                  r={selected ? 26 : 18}
-                  fill={selected ? node.color : '#FFFEFB'}
-                  fillOpacity={selected ? 0.16 : 1}
-                  stroke={selected ? node.color : connected ? '#20201E' : '#55524D'}
-                  strokeWidth={selected ? 2.2 : 1.2}
+                  r={selected ? 28 : 20}
+                  fill={selected ? 'rgba(201, 162, 39, 0.16)' : 'rgba(13, 28, 69, 0.85)'}
+                  stroke={selected ? '#c9a227' : connected ? '#355cc2' : '#18347a'}
+                  strokeWidth={selected ? 2 : 1.2}
                   style={{ transition: 'all 220ms cubic-bezier(0.22, 1, 0.36, 1)' }}
                 />
                 <circle
                   cx={node.x}
                   cy={node.y}
                   r={selected ? 6 : 4}
-                  fill={selected ? node.color : '#20201E'}
-                  opacity={connected ? 1 : 0.45}
+                  fill={selected ? '#c9a227' : '#ede9df'}
+                  opacity={connected ? 1 : 0.5}
                 />
                 <text
                   x={node.x}
-                  y={node.y < 120 ? node.y - (selected ? 36 : 28) : node.y + (selected ? 42 : 34)}
+                  y={node.y < 120 ? node.y - (selected ? 38 : 30) : node.y + (selected ? 44 : 36)}
                   textAnchor="middle"
-                  fill={selected ? node.color : '#20201E'}
+                  fill={selected ? '#c9a227' : '#ede9df'}
                   fontSize="11"
                   fontFamily="monospace"
-                  fontWeight={selected ? '700' : '500'}
-                  opacity={connected ? 1 : 0.55}
+                  opacity={connected ? 0.95 : 0.55}
                 >
                   {node.label}
                 </text>
@@ -162,39 +157,37 @@ export default function TechnologyConstellation() {
       {/* Active Node Details */}
       <div className="space-y-3 pt-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-mono uppercase tracking-[0.16em] font-semibold" style={{ color: active.color }}>
+          <div className="text-xs font-semibold text-[#c9a227] uppercase tracking-wider">
             {active.label}
           </div>
-          <span className="text-[11px] font-mono text-[#55524D] tabular-nums">
-            {active.skills.length} capabilities
+          <span className="text-[11px] font-mono text-[#ede9df]/60 tabular-nums">
+            {active.skills.length} tools
           </span>
         </div>
-        <p className="text-sm text-[#55524D] leading-relaxed">{active.summary}</p>
-        <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-semibold text-[#20201E]">
-          {active.skills.map((skill, i) => (
-            <span key={skill} className="inline-flex items-center">
-              <span
-                className="w-1.5 h-1.5 rounded-full mr-2"
-                style={{ backgroundColor: active.color }}
-                aria-hidden="true"
-              />
+        <p className="text-xs text-[#ede9df]/75 leading-relaxed">{active.summary}</p>
+        <div className="flex flex-wrap gap-2">
+          {active.skills.map((skill) => (
+            <span
+              key={skill}
+              className="px-3 py-1.5 rounded-sm text-xs font-medium text-[#ede9df] bg-[#060c1d] border border-[#c9a227]/35"
+            >
               {skill}
             </span>
           ))}
         </div>
       </div>
 
-      {/* Quick Accessible Tabs */}
-      <div className="flex flex-wrap gap-x-4 gap-y-2 pt-3 border-t border-[#20201E]/15">
+      {/* Quick Cluster Switcher Tabs (accessible on mobile) */}
+      <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#c9a227]/15">
         {CLUSTERS.map((c) => (
           <button
             key={c.id}
             type="button"
             onClick={() => setActiveId(c.id)}
-            className={`text-[11px] font-mono pb-0.5 border-b transition-colors ${
+            className={`px-2.5 py-1 rounded-sm text-[11px] font-mono border transition-colors ${
               c.id === activeId
-                ? 'font-semibold text-[#20201E] border-[#20201E]'
-                : 'text-[#55524D] border-transparent hover:text-[#20201E]'
+                ? 'bg-[#c9a227] text-[#060c1d] border-[#c9a227] font-semibold'
+                : 'bg-[#060c1d] text-[#ede9df]/70 border-[#355cc2]/30 hover:border-[#c9a227]/45'
             }`}
           >
             {c.label}
